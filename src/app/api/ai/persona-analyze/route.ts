@@ -1,0 +1,153 @@
+// src/app/api/ai/persona-analyze/route.ts
+// POST /api/ai/persona-analyze
+// 사주랩(sajulab.kr) 정밀 만세력 + Google Gemini 3 Vision(관상) + MBTI 16유형 트리플 통합 분석 API
+
+import { NextRequest, NextResponse } from "next/server";
+import { GoogleGenAI } from "@google/genai";
+import {
+  FaceFeatureInput,
+  MbtiType,
+  runPersonaTripleAnalysis,
+} from "@/lib/face-mbti-engine";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const {
+      name = "김민서",
+      birthDate = "1998-05-21",
+      birthTime = "14:30",
+      calendar = "solar",
+      gender = "female",
+      actualMbti = "ENFP",
+      faceFeatures = {
+        faceShape: "oval",
+        eyeType: "sparkling_dohwa",
+        noseType: "high_straight",
+        mouthType: "upward_corners",
+        browType: "soft_arch",
+      },
+      imageBase64,
+      imageMimeType = "image/jpeg",
+      model = "gemini-3-flash-preview",
+      apiKey,
+    } = body as {
+      name?: string;
+      birthDate?: string;
+      birthTime?: string;
+      calendar?: "solar" | "lunar" | "leap";
+      gender?: "female" | "male";
+      actualMbti?: MbtiType;
+      faceFeatures?: FaceFeatureInput;
+      imageBase64?: string;
+      imageMimeType?: string;
+      model?: "gemini-3-flash-preview" | "gemini-3-pro-preview";
+      apiKey?: string;
+    };
+
+    // 1. 사주랩 정밀 만세력 + 선천 사주 MBTI + 관상 스코어링 실행
+    const analysis = runPersonaTripleAnalysis({
+      name,
+      birthDate,
+      birthTime,
+      calendar,
+      gender,
+      actualMbti,
+      faceFeatures,
+      hasPhoto: Boolean(imageBase64),
+    });
+
+    // 2. Google Gemini 3 (Vision 멀티모달 또는 텍스트) 심층 스토리텔링 생성
+    const resolvedKey = (apiKey || process.env.GEMINI_API_KEY || "").trim();
+    let aiDeepNarrative = "";
+    let usedLiveGemini = false;
+
+    const systemPrompt = `당신은 2030 세대에게 폭발적인 인기를 끌고 있는 대한민국 최고의 '사주 × 관상 × MBTI 하이브리드 분석가'입니다.
+다음 데이터를 바탕으로 내담자(${analysis.profile.name}님)만을 위한 소름 돋고 트렌디한 4가지 심층 브리핑을 마크다운 형식으로 작성하세요.
+
+[분석 기초 데이터]
+- 이름/성별: ${analysis.profile.name} (${analysis.profile.gender === "female" ? "여성" : "남성"})
+- 사주 원국: ${analysis.sajuSummary.pillarsText} (일주: ${analysis.sajuSummary.dayPillar}, ${analysis.sajuSummary.dayMasterName})
+- 오행 분포: 최다 오행 ${analysis.sajuSummary.dominantElement}, 부족 오행 ${analysis.sajuSummary.lackingElement}, 용신(행운 오행) ${analysis.sajuSummary.yongsin}
+- 주요 신살: ${analysis.sajuSummary.specialStars.join(", ")}
+- 현실 MBTI(부캐): ${analysis.mbtiGap.actualMbti} vs 사주 선천 MBTI(본캐): ${analysis.innateMbti.type} (싱크로율 ${analysis.mbtiGap.syncRate}%)
+- 관상 동물상 & 특징: ${analysis.faceReading.animalType} (도화지수 ${analysis.faceReading.charmIndex}점, 재물지수 ${analysis.faceReading.wealthIndex}점, 커리어지수 ${analysis.faceReading.careerIndex}점)
+
+[작성 목차]
+### 1. 🔥 본캐(사주 ${analysis.innateMbti.type}) vs 부캐(현실 ${analysis.mbtiGap.actualMbti}) 팩폭 해부
+### 2. 🦊 관상(${analysis.faceReading.animalType})과 사주 원국이 만드는 치명적 시너지
+### 3. 💘 2030 연애·플러팅 필승 전략 & 나에게 꽂히는 이성 타입
+### 4. 💰 3년 내 터질 재물·커리어 대운 타이밍 & 개운 루틴`;
+
+    if (resolvedKey) {
+      try {
+        const ai = new GoogleGenAI({ apiKey: resolvedKey });
+        const contents: Array<Record<string, unknown> | string> = [];
+
+        if (imageBase64) {
+          const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
+          contents.push({
+            inlineData: {
+              data: cleanBase64,
+              mimeType: imageMimeType,
+            },
+          });
+          contents.push(
+            `${systemPrompt}\n\n첨부된 얼굴 사진의 인상(눈매의 생기, 콧대와 코끝의 재물복, 입꼬리의 화기, 전체적인 분위기)을 관상학적으로 함께 읽어내어 칭찬과 개운 조언을 자연스럽게 녹여주세요.`
+          );
+        } else {
+          contents.push(systemPrompt);
+        }
+
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+        });
+
+        if (response.text) {
+          aiDeepNarrative = response.text;
+          usedLiveGemini = true;
+        }
+      } catch (err) {
+        console.warn("[Gemini 3 Persona API fallback triggered]:", err);
+      }
+    }
+
+    // 3. API 키 미설정 시에도 즉시 시연 가능한 고품질 2030 맞춤형 해설 생성
+    if (!aiDeepNarrative) {
+      aiDeepNarrative = `### 1. 🔥 본캐(사주 ${analysis.innateMbti.type}) vs 부캐(현실 ${analysis.mbtiGap.actualMbti}) 팩폭 해부
+**"${analysis.mbtiGap.gapTitle}"**
+${analysis.profile.name}님은 처음 만나는 자리나 직장·학교에서는 **${analysis.mbtiGap.actualMbti}** 특유의 센스와 사회적 매너로 분위기를 리드하지만, 타고난 사주 원국의 일주(**${analysis.sajuSummary.dayPillar}**)와 오행 에너지를 뜯어보면 내면 깊은 곳에는 **${analysis.innateMbti.type}(${analysis.innateMbti.nickname})**의 기질이 강하게 자리 잡고 있습니다.
+- **남들이 보는 나 (부캐)**: ${analysis.mbtiGap.socialMask}
+- **친해지면 나오는 나 (본캐)**: ${analysis.mbtiGap.hiddenCore}
+
+### 2. ${analysis.faceReading.animalEmoji} 관상(${analysis.faceReading.animalType})과 사주 원국이 만드는 치명적 시너지
+얼굴에 흐르는 **${analysis.faceReading.animalType}**의 에너지와 사주의 **${analysis.sajuSummary.dayMasterName}** 기운이 만나 독보적인 아우라를 만듭니다.
+- **첫인상 & 도화력 (${analysis.faceReading.charmIndex}점)**: 가만히 있어도 시선이 머무는 눈매와 분위기를 지녔으며, 사주 내 **${analysis.sajuSummary.specialStars.slice(0, 2).join("·")}** 기운이 더해져 사람의 마음을 끌어당기는 설득력이 탁월합니다.
+- **삼정(초년·중년·말년) 밸런스**: 초년(${analysis.faceReading.samjeong.upper.ratio}%)의 총명함이 중년(${analysis.faceReading.samjeong.middle.ratio}%)의 탄탄한 재물·커리어 성취로 이어지고, 말년(${analysis.faceReading.samjeong.lower.ratio}%)에는 내 사람들과 안정을 누리는 상승형 관상입니다.
+
+### 3. 💘 2030 연애·플러팅 필승 전략 & 나에게 꽂히는 이성 타입
+- **연애 스타일**: 처음엔 호기심과 설렘으로 시작하지만, 내 사주 본캐(**${analysis.innateMbti.type}**)의 결을 이해해 주는 사람을 만나면 한없이 깊어지는 스타일입니다.
+- **최고의 궁합 파트너**: 내 부족한 오행인 **${analysis.sajuSummary.yongsin}** 기운을 채워주고, 나의 **${analysis.mbtiGap.actualMbti}** 텐션과 티키타카가 잘 맞으면서도 정서적 안정감을 주는 사람과 만났을 때 연애도 일도 함께 대박이 납니다.
+
+### 4. 💰 다가올 재물·커리어 대운 타이밍 & 개운 루틴
+- **재백궁(코) & 재물 지수 (${analysis.faceReading.wealthIndex}점)**: 단순한 월급쟁이 틀에 갇히기보다 본인의 감각·브랜딩·전문성을 전면에 내세울 때 큰 재물이 모입니다.
+- **오늘부터 바로 쓰는 개운(開運) 시크릿**: 행운의 용신 컬러인 **${analysis.faceReading.luckyStyling.personalColor}** 포인트를 패션이나 소품에 활용하고, 미소 지을 때 입꼬리를 살짝 올리는 습관을 들이면 관상의 출납관(입)과 사주의 식상·재성 회로가 동시에 열립니다!`;
+    }
+
+    analysis.aiDeepNarrative = aiDeepNarrative;
+
+    return NextResponse.json(
+      {
+        analysis,
+        modelUsed: model,
+        usedLiveGemini,
+      },
+      { status: 200 }
+    );
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "사주×관상×MBTI 분석 중 오류가 발생했습니다.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
