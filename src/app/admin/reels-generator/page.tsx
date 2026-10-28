@@ -24,6 +24,7 @@ import type {
   BenchmarkAnalysisResponse,
   SkillBotResponse,
 } from "@/app/api/ai/reels-generator/route";
+import SnsAutomationClubSection from "@/components/SnsAutomationClubSection";
 
 // 제미나이(Gem) / 챗GPT(Custom Instruction)에 그대로 복사해 넣어두는 '사관M 1분 숏폼 대본 자동화 Skill 마스터 지시문'
 const SAGWANM_SKILL_BOT_INSTRUCTION = `# 🤖 [사관M 전용 Skill 지시문] 1분 숏폼 스크립트 자동화 봇 (Custom Instruction / Gem 등록용)
@@ -218,8 +219,8 @@ const DEFAULT_ARCHITECT_PERSONA = `[SagwanM Reels Architect] 사관M(사주+관�
 export default function SagwanMReelsGeneratorPage() {
   // 상단 탭 모드: 'generator' (15-to-5 훅 & 대본 생성기) | 'benchmark' (떡상 쇼츠 벤치마킹 마스터) | 'skill-bot' (3요소 -> 1분 대본 자동화 Skill 봇)
   const [activeTab, setActiveTab] = useState<
-    "generator" | "benchmark" | "skill-bot"
-  >("skill-bot");
+    "sns-club" | "generator" | "benchmark" | "skill-bot"
+  >("sns-club");
 
   // 디렉터 페르소나 (0~2단계 시스템 프롬프트) 상태
   const [customPersona, setCustomPersona] = useState<string>(
@@ -734,48 +735,69 @@ ${segLines}
             합니다.
           </p>
 
-          {/* ==================== 모드 전환 탭 스위처 (3대 마케팅 자동화 무기) ==================== */}
+          {/* ==================== 모드 전환 탭 스위처 (4대 마케팅 자동화 무기) ==================== */}
           <div className="pt-2 flex justify-center">
-            <div className="inline-grid grid-cols-1 md:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#1A1A2E] border border-[#8B5CF6]/40 shadow-[0_10px_30px_rgba(0,0,0,0.5)] w-full max-w-4xl">
+            <div className="inline-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-[#1A1A2E] border border-[#8B5CF6]/40 shadow-[0_10px_30px_rgba(0,0,0,0.5)] w-full max-w-4xl">
+              <button
+                type="button"
+                onClick={() => setActiveTab("sns-club")}
+                className={`px-3 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 min-h-[46px] cursor-pointer ${
+                  activeTab === "sns-club"
+                    ? "bg-gradient-to-r from-[#8B5CF6] via-[#a855f7] to-[#F59E0B] text-white shadow-[0_0_20px_rgba(139,92,246,0.5)]"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Flame className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                <span>🚀 AI×SNS 완전 자동화 (OSMU·yt-dlp)</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("skill-bot")}
-                className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 min-h-[46px] ${
+                className={`px-3 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 min-h-[46px] cursor-pointer ${
                   activeTab === "skill-bot"
                     ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-[#0F0F1A] shadow-[0_0_20px_rgba(16,185,129,0.45)]"
                     : "text-slate-400 hover:text-white hover:bg-white/5"
                 }`}
               >
-                <Sparkles className="w-4 h-4" />
-                <span>🤖 1분 대본 자동화 Skill 봇 (3요소 원샷)</span>
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>🤖 1분 대본 Skill 봇 (3요소)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("generator")}
-                className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 min-h-[46px] ${
+                className={`px-3 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 min-h-[46px] cursor-pointer ${
                   activeTab === "generator"
                     ? "bg-gradient-to-r from-[#8B5CF6] to-[#a855f7] text-white shadow-[0_0_20px_rgba(139,92,246,0.45)]"
                     : "text-slate-400 hover:text-white hover:bg-white/5"
                 }`}
               >
-                <Zap className="w-4 h-4 text-[#F59E0B]" />
-                <span>⚡ 15-to-5 훅 & 30초 대본 생성기</span>
+                <Zap className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                <span>⚡ 15-to-5 훅 & 30초 대본</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("benchmark")}
-                className={`px-3.5 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 min-h-[46px] ${
+                className={`px-3 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 min-h-[46px] cursor-pointer ${
                   activeTab === "benchmark"
                     ? "bg-gradient-to-r from-[#F59E0B] to-amber-500 text-[#0F0F1A] shadow-[0_0_20px_rgba(245,158,11,0.4)]"
                     : "text-slate-400 hover:text-white hover:bg-white/5"
                 }`}
               >
-                <Film className="w-4 h-4" />
-                <span>🎬 떡상 쇼츠 벤치마킹 (릴리스 AI)</span>
+                <Film className="w-4 h-4 shrink-0" />
+                <span>🎬 떡상 쇼츠 벤치마킹</span>
               </button>
             </div>
           </div>
         </section>
+
+        {/* ==================== [TAB 0] 🚀 사관M AI × SNS 완전 자동화 클럽 (OSMU · yt-dlp · 30일 캘린더) ==================== */}
+        {activeTab === "sns-club" && (
+          <SnsAutomationClubSection
+            selectedModel={selectedModel}
+            customPersona={customPersona}
+            showToast={showToast}
+          />
+        )}
 
         {/* ==================== [TAB C] 🤖 사관M 1분 숏폼 대본 자동화 Skill 봇 ==================== */}
         {activeTab === "skill-bot" && (
