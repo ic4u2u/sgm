@@ -47,7 +47,39 @@ const DEFAULT_YT_LIVE_URL =
 
 const OSMU_QUICK_TOPICS = [
   {
-    badge: "CLASS101 특강 DNA 추천 #1",
+    badge: "🦊 구미호 관상 여우력 (타이트사주 DNA #1)",
+    keyword: "가만히 있어도 이성이 꼬이는 구미호 관상 × 도화살 ENFP 여우력 판독",
+    subKeywords:
+      "MZ무녀 화연 페르소나, 눈꼬리 도화살 94%, 홍염살 1대1 눈맞춤 플러팅, 솔로탈출 ?월 블러 스포일러",
+    category: "🦊 동물상xMBTI 팩폭",
+    spiceLevel: "마라맛 🔥🔥",
+  },
+  {
+    badge: "💘 솔로탈출 ?월 스포일러 (타이트사주 DNA #2)",
+    keyword: "올해 내 솔로탈출 시기는 정확히 ?월! 자만추 vs 인만추 운명 스포일러",
+    subKeywords:
+      "MZ도령 이안 페르소나, ?월 세 번째 주 골든타임, 첫인상 반전 갭모에, 상대방 동물상·MBTI 특징",
+    category: "💘 연애·솔로탈출 도파민",
+    spiceLevel: "매운맛 🌶️",
+  },
+  {
+    badge: "🪞 외모정병 종결 관상 (타이트사주 DNA #3)",
+    keyword: "거울 볼 때마다 자존감 깎아먹는 외모정병 사주×관상으로 완전 종결하기",
+    subKeywords:
+      "닥터 페이트 페르소나, 본캐 vs 부캐 가면 피로도, 남들이 진짜 반하는 내 얼굴 킬링포인트 1곳",
+    category: "🪞 외모정병·자존감 처방",
+    spiceLevel: "매운맛 🌶️",
+  },
+  {
+    badge: "🔞 29금 홍염살 속궁합 (타이트사주 DNA #4)",
+    keyword: "낮에는 철벽인데 밤에만 눈빛 돌변하는 홍염살 사주 × 관상 시크릿",
+    subKeywords:
+      "마담 벨벳 페르소나, 도화살 vs 홍염살 차이, 입꼬리·눈매 관상 포인트, 낮이밤져 반전 텐션",
+    category: "🔞 29금 에로스·속궁합",
+    spiceLevel: "마라맛 🔥🔥",
+  },
+  {
+    badge: "CLASS101 특강 DNA 추천 #5",
     keyword: "겉은 밝은데 속은 타들어가는 도화살 고양이상 ENFP",
     subKeywords:
       "내년 봄 대운 전환, 눈꼬리 도화 기운 87%, 밤마다 찾아오는 공허함, 인간관계 손절 타이밍",
@@ -55,20 +87,12 @@ const OSMU_QUICK_TOPICS = [
     spiceLevel: "매운맛 🌶️",
   },
   {
-    badge: "블로그 검색 유입 1위 #2",
+    badge: "블로그 검색 유입 1위 #6",
     keyword: "초년 고생 끝내고 30대부터 돈복 터지는 강아지상 사주 특징",
     subKeywords:
       "2026 병오년 식상생재, 코끝 재백궁 재물운, 대기만성 사주 원국, 귀인운 폭발",
     category: "💰 재물·대운 타이밍",
     spiceLevel: "매운맛 🌶️",
-  },
-  {
-    badge: "인스타 공유·저장 폭발 #3",
-    keyword: "참다 참다 조용히 문 닫아버리는 사슴상 INFJ 손절 시그널",
-    subKeywords:
-      "마의상법 맑은 눈망울, 화개살 예술가 기질, 카톡 읽씹 전조증상, 새벽 감성 처방",
-    category: "😭 새벽 감성 위로·처방",
-    spiceLevel: "중간맛 🔥",
   },
 ];
 

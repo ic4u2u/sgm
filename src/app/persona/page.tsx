@@ -33,6 +33,15 @@ import {
   runPersonaTripleAnalysis,
 } from "@/lib/face-mbti-engine";
 import { loadSaasStore, saveSaasStore } from "@/lib/store-data";
+import TightDopamineFunnelSection from "@/components/TightDopamineFunnelSection";
+import {
+  DOPAMINE_PRODUCTS,
+  DopamineProductId,
+  JOB_STATUS_OPTIONS,
+  JobStatusType,
+  LOVE_STATUS_OPTIONS,
+  LoveStatusType,
+} from "@/lib/tight-dopamine-engine";
 
 const PRESET_PROFILES = [
   {
@@ -117,8 +126,14 @@ export default function PersonaStudioPage() {
   // 분석 결과 상태
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<PersonaTripleAnalysis | null>(null);
-  const [activeTab, setActiveTab] = useState<"card" | "mbti" | "face" | "couple">("card");
+  const [activeTab, setActiveTab] = useState<"dopamine" | "card" | "mbti" | "face" | "couple">("dopamine");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // 타이트사주 벤치마킹: 4D 콜드리딩 Context & 도파민 상품 선택 상태
+  const [selectedProductId, setSelectedProductId] = useState<DopamineProductId>("solo_escape");
+  const [jobStatus, setJobStatus] = useState<JobStatusType>("직장인");
+  const [loveStatus, setLoveStatus] = useState<LoveStatusType>("도파민 터지는 썸 타는 중");
+  const [emailLead, setEmailLead] = useState<string>("");
 
   // 썸/커플 궁합 상대방 입력 상태
   const [partnerName, setPartnerName] = useState("최준호");
@@ -712,6 +727,80 @@ ${result.viralCard.hashtags.join(" ")}`;
             </div>
           </div>
 
+          {/* 4. STEP 4: 콜드리딩 현실 Context (타이트사주 DNA - 직업 · 연애상태 · 이메일 리드) */}
+          <div className="space-y-3 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black flex items-center justify-center border border-amber-400/30">
+                  4
+                </span>
+                <h2 className="text-sm font-extrabold text-white">
+                  콜드리딩 현실 Context (적중률 200% 핵심)
+                </h2>
+              </div>
+              <span className="text-[10px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-400/25">
+                4D 입체 맞춤
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold text-slate-300">
+                💼 현재 직업/소속 상태 (사주 × 현실 공간 매칭)
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {JOB_STATUS_OPTIONS.map((job) => (
+                  <button
+                    key={job}
+                    type="button"
+                    onClick={() => setJobStatus(job)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                      jobStatus === job
+                        ? "bg-amber-500/25 text-amber-200 border-amber-300 shadow-sm"
+                        : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"
+                    }`}
+                  >
+                    {job}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold text-slate-300">
+                💘 현재 연애/감정 상태 (소름 돋는 심리 콜드리딩)
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {LOVE_STATUS_OPTIONS.map((love) => (
+                  <button
+                    key={love}
+                    type="button"
+                    onClick={() => setLoveStatus(love)}
+                    className={`px-2.5 py-2 rounded-xl text-[11px] font-bold border text-left transition cursor-pointer ${
+                      loveStatus === love
+                        ? "bg-gradient-to-r from-fuchsia-600/30 to-rose-600/30 text-fuchsia-200 border-fuchsia-300 shadow-sm"
+                        : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"
+                    }`}
+                  >
+                    {love}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                📩 시크릿 결과지 발송 이메일 (선택 · 3,000원 쿠폰 자동 연동)
+              </label>
+              <input
+                type="email"
+                value={emailLead}
+                onChange={(e) => setEmailLead(e.target.value)}
+                placeholder="example@kakao.com (미입력 시에도 즉시 열람 가능)"
+                className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-fuchsia-400"
+              />
+            </div>
+          </div>
+
           {/* Gemini 3 모델 선택 및 실행 버튼 */}
           <div className="space-y-3 pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-xs">
@@ -755,8 +844,20 @@ ${result.viralCard.hashtags.join(" ")}`;
         <section className="lg:col-span-7 space-y-6">
           {result && (
             <>
-              {/* 상단 4대 결과 탭 */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#0f1324] p-2 rounded-2xl border border-white/10">
+              {/* 상단 5대 결과 탭 (타이트사주 도파민 퍼널 탭 최상단 탑재) */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-[#0f1324] p-2 rounded-2xl border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("dopamine")}
+                  className={`col-span-2 sm:col-span-1 py-2.5 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    activeTab === "dopamine"
+                      ? "bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-500 text-white shadow-lg shadow-fuchsia-600/25"
+                      : "text-amber-300 hover:text-white bg-amber-500/10 border border-amber-400/20"
+                  }`}
+                >
+                  <Flame className="w-4 h-4 shrink-0" />
+                  <span>도파민 티저 (?월)</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("card")}
@@ -766,7 +867,7 @@ ${result.viralCard.hashtags.join(" ")}`;
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  <Crown className="w-4 h-4" />
+                  <Crown className="w-4 h-4 shrink-0" />
                   <span>운명 캐릭터 카드</span>
                 </button>
                 <button
@@ -778,7 +879,7 @@ ${result.viralCard.hashtags.join(" ")}`;
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  <UserCheck className="w-4 h-4" />
+                  <UserCheck className="w-4 h-4 shrink-0" />
                   <span>본캐 vs 부캐 MBTI</span>
                 </button>
                 <button
@@ -790,7 +891,7 @@ ${result.viralCard.hashtags.join(" ")}`;
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  <Camera className="w-4 h-4" />
+                  <Camera className="w-4 h-4 shrink-0" />
                   <span>AI 관상 & 개운뷰티</span>
                 </button>
                 <button
@@ -802,10 +903,23 @@ ${result.viralCard.hashtags.join(" ")}`;
                       : "text-slate-400 hover:text-white"
                   }`}
                 >
-                  <HeartHandshake className="w-4 h-4" />
+                  <HeartHandshake className="w-4 h-4 shrink-0" />
                   <span>썸/커플 3중 궁합</span>
                 </button>
               </div>
+
+              {/* TAB 0: 타이트사주 DNA 벤치마킹 — 6단계 도파민 웹툰 티저 & ?월 블러 잠금 퍼널 */}
+              {activeTab === "dopamine" && (
+                <TightDopamineFunnelSection
+                  analysis={result}
+                  selectedProductId={selectedProductId}
+                  onSelectProductId={setSelectedProductId}
+                  jobStatus={jobStatus}
+                  loveStatus={loveStatus}
+                  emailLead={emailLead}
+                  onShowToast={showToast}
+                />
+              )}
 
               {/* TAB 1: 운명 캐릭터 카드 (바이럴 공유용) */}
               {activeTab === "card" && (
