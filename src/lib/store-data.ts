@@ -59,7 +59,7 @@ export interface ProductItem {
   pointCost: number;
   chapterCount: number;
   description: string;
-  coverTheme: "royal-navy" | "oriental-gold" | "ink-crimson" | "jade-forest";
+  coverTheme: "royal-navy" | "oriental-gold" | "ink-crimson" | "jade-forest" | "atelier-obsidian";
   isActive: boolean;
 }
 
@@ -81,7 +81,7 @@ export interface ReportItem {
   productId: string;
   productName: string;
   productCategory: string;
-  coverTheme: "royal-navy" | "oriental-gold" | "ink-crimson" | "jade-forest";
+  coverTheme: "royal-navy" | "oriental-gold" | "ink-crimson" | "jade-forest" | "atelier-obsidian";
   modelUsed: string;
   status: "COMPLETED" | "GENERATING";
   chapters: ReportChapter[];

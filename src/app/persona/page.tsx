@@ -386,6 +386,12 @@ ${result.viralCard.hashtags.join(" ")}`;
 
           <nav className="flex items-center gap-2 sm:gap-3 text-xs font-bold">
             <Link
+              href="/atelier"
+              className="px-3 py-2 rounded-xl bg-[#C8A97E]/15 hover:bg-[#C8A97E]/25 text-[#E8CFA6] border border-[#C8A97E]/45 transition"
+            >
+              GYEOL | 결
+            </Link>
+            <Link
               href="/manse"
               className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition"
             >

@@ -49,6 +49,13 @@ const COVER_THEMES: Record<
     border: "border-emerald-400/30",
     badge: "bg-emerald-400/20 text-emerald-200",
   },
+  "atelier-obsidian": {
+    name: "옵시디언 & 샴페인 골드 (Atelier)",
+    bg: "from-[#09090B] via-[#14120F] to-[#09090B]",
+    accent: "text-[#C8A97E]",
+    border: "border-[#C8A97E]/40",
+    badge: "bg-[#C8A97E]/15 text-[#E8CFA6]",
+  },
 };
 
 export default function ReportViewerPage() {

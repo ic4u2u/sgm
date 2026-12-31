@@ -1064,7 +1064,8 @@ export default function DashboardPage() {
                     }
                     className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white font-semibold"
                   >
-                    <option value="royal-navy">로얄 네이비 & 골드</option>
+                    <option value="atelier-obsidian">옵시디언 &amp; 샴페인 골드 (Atelier)</option>
+                    <option value="royal-navy">로얄 네이비 &amp; 골드</option>
                     <option value="oriental-gold">오리엔탈 황금 고서</option>
                     <option value="ink-crimson">먹빛 & 주홍 인장</option>
                     <option value="jade-forest">비취 청록 & 금박</option>

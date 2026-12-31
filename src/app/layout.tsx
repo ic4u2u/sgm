@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Serif_KR } from "next/font/google";
+import { Noto_Serif_KR, IBM_Plex_Sans_KR } from "next/font/google";
 import "./globals.css";
 
 const notoSerifKr = Noto_Serif_KR({
@@ -9,10 +9,17 @@ const notoSerifKr = Noto_Serif_KR({
   display: "swap",
 });
 
+const ibmPlexSansKr = IBM_Plex_Sans_KR({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "사주연구소 만세력 — 생년월일시로 무료 사주팔자 · GPT 사주 프롬프트",
+  title: "GYEOL | 결 — 사주 · 관상 · MBTI 프라이빗 아틀리에",
   description:
-    "생년월일시만 입력하면 사주팔자·십성·지장간·12운성·신살·대운·세운·월운을 한눈에. 결과는 챗GPT·클로드용 프롬프트로 한 번에 복사됩니다. 회원가입 없이 무료.",
+    "타고난 결(사주), 드러난 결(관상), 마음의 결(MBTI)을 로컬 보안 익명화 구조로 교차 분석하는 2030 하이엔드 프라이빗 전략 아틀리에.",
 };
 
 export default function RootLayout({
@@ -21,8 +28,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={notoSerifKr.variable}>
+    <html
+      lang="ko"
+      className={`${notoSerifKr.variable} ${ibmPlexSansKr.variable}`}
+    >
       <head>
+        <link
+          rel="stylesheet"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css"
+        />
         <link
           rel="stylesheet"
           as="style"
