@@ -1,61 +1,207 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
-  Sparkles,
-  CheckCircle2,
-  Star,
-  HelpCircle,
   ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  FileText,
+  Headphones,
+  Lock,
+  MessageSquare,
+  Pause,
+  Play,
   ShieldCheck,
-  BookOpen,
-  MessageSquareHeart,
+  Smartphone,
+  Sparkles,
   X,
 } from "lucide-react";
 import {
-  loadSaasStore,
-  saveSaasStore,
-  DEFAULT_LANDING_CONFIG,
-  DEFAULT_PRODUCTS,
-  LandingPageConfig,
-  ProductItem,
-} from "@/lib/store-data";
+  GYEOL_DIGITAL_TIERS,
+  GYEOL_FAQ_ITEMS,
+  GYEOL_MATRIX_TABS,
+  GYEOL_ORDER_BUMPS,
+  OHAENG_AMULET_STYLES,
+  type GyeolTierId,
+} from "@/lib/gyeol-digital-catalog";
+import { loadSaasStore, saveSaasStore } from "@/lib/store-data";
 
-export default function PartnerLandingPage() {
+const MBTI_LIST = [
+  "모름",
+  "INTJ",
+  "INTP",
+  "ENTJ",
+  "ENTP",
+  "INFJ",
+  "INFP",
+  "ENFJ",
+  "ENFP",
+  "ISTJ",
+  "ISFJ",
+  "ESTJ",
+  "ESFJ",
+  "ISTP",
+  "ISFP",
+  "ESTP",
+  "ESFP",
+];
+
+const AUDIO_CAPTIONS = [
+  "“타고난 사주 본캐는 깊이 사유하는 물의 기운인데, 사회생활 부캐는 늘 앞장서는 ENTJ처럼 애쓰고 계셨습니다.”",
+  "“그래서 올해 상반기 에너지가 빠르게 소진된 것입니다. 부족한 土의 중심을 세우는 루틴부터 잡아야 합니다.”",
+  "“다가오는 2분기 큰 결정 앞에서는, 먼저 말로 설득하기보다 3일간의 침묵과 문서 정리가 훨씬 유리합니다.”",
+];
+
+const WAVE_HEIGHTS = [24, 48, 32, 72, 56, 88, 44, 68, 92, 52, 36, 76, 60, 42, 82, 50, 30, 64, 78, 40, 28, 58, 46, 34];
+
+function formatKRW(amount: number) {
+  return `₩${amount.toLocaleString("ko-KR")}`;
+}
+
+function GyeolSealSvg({ className = "w-7 h-9" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 80" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="4"
+        y="4"
+        width="56"
+        height="72"
+        rx="28"
+        stroke="#C8A97E"
+        strokeWidth="2.2"
+        fill="#0B0B0D"
+      />
+      <rect
+        x="9"
+        y="9"
+        width="46"
+        height="62"
+        rx="23"
+        stroke="#C8A97E"
+        strokeWidth="0.8"
+        strokeOpacity="0.45"
+      />
+      <path
+        d="M19 29C27 23 38 23 45 29"
+        stroke="#C8A97E"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18 40C27 33 38 33 46 40"
+        stroke="#C8A97E"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M21 51C28 45 37 45 43 51"
+        stroke="#C8A97E"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+      />
+      <circle cx="44" cy="21" r="2.6" fill="#C8A97E" />
+    </svg>
+  );
+}
+
+export default function GyeolMobileLandingPage() {
   const params = useParams();
-  const slugParam = typeof params?.slug === "string" ? params.slug : "cheongdam-saju";
+  const slugParam = typeof params?.slug === "string" ? params.slug : "gyeol";
 
-  const [config, setConfig] = useState<LandingPageConfig>(DEFAULT_LANDING_CONFIG);
-  const [products, setProducts] = useState<ProductItem[]>(DEFAULT_PRODUCTS);
-  const [shopName, setShopName] = useState("청담 사주연구소");
+  // Interactive showcase states
+  const [activeMatrixId, setActiveMatrixId] = useState(GYEOL_MATRIX_TABS[0].id);
+  const [activeAmuletId, setActiveAmuletId] = useState(OHAENG_AMULET_STYLES[0].id);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioProgress, setAudioProgress] = useState(18);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+
+  // Pricing calculator states
+  const [selectedTierId, setSelectedTierId] = useState<GyeolTierId>("signature");
+  const [selectedBumps, setSelectedBumps] = useState<string[]>(["amulet-pack"]);
+
+  // Reservation bottom-sheet states
   const [modalOpen, setModalOpen] = useState(false);
-
-  // 신청 폼 상태
   const [applicantName, setApplicantName] = useState("");
   const [applicantPhone, setApplicantPhone] = useState("");
-  const [birthDate, setBirthDate] = useState("1992-05-14");
+  const [birthDate, setBirthDate] = useState("1995-04-18");
   const [birthTime, setBirthTime] = useState("10:30");
   const [calendar, setCalendar] = useState<"solar" | "lunar" | "leap">("solar");
   const [gender, setGender] = useState<"female" | "male">("female");
-  const [selectedProduct, setSelectedProduct] = useState(DEFAULT_PRODUCTS[0].name);
-  const [question, setQuestion] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [mbti, setMbti] = useState("INFJ");
+  const [concern, setConcern] = useState("");
+  const [submittedCode, setSubmittedCode] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
+  const activeMatrix = useMemo(
+    () => GYEOL_MATRIX_TABS.find((t) => t.id === activeMatrixId) || GYEOL_MATRIX_TABS[0],
+    [activeMatrixId]
+  );
+
+  const activeAmulet = useMemo(
+    () => OHAENG_AMULET_STYLES.find((a) => a.id === activeAmuletId) || OHAENG_AMULET_STYLES[0],
+    [activeAmuletId]
+  );
+
+  const selectedTier = useMemo(
+    () => GYEOL_DIGITAL_TIERS.find((t) => t.id === selectedTierId) || GYEOL_DIGITAL_TIERS[2],
+    [selectedTierId]
+  );
+
+  const totalPrice = useMemo(() => {
+    const bumpsTotal = selectedBumps.reduce((sum, id) => {
+      const bump = GYEOL_ORDER_BUMPS.find((b) => b.id === id);
+      return sum + (bump ? bump.price : 0);
+    }, 0);
+    return selectedTier.price + bumpsTotal;
+  }, [selectedTier, selectedBumps]);
+
+  const selectedBumpLabels = useMemo(
+    () =>
+      GYEOL_ORDER_BUMPS.filter((b) => selectedBumps.includes(b.id)).map((b) => b.title),
+    [selectedBumps]
+  );
+
+  // Audio player smooth progress simulation
   useEffect(() => {
-    const store = loadSaasStore();
-    setConfig(store.landingConfig);
-    setProducts(store.products.filter((p) => p.isActive));
-    setShopName(store.merchant.merchantName || "청담 사주연구소");
-    if (store.products.length > 0) {
-      setSelectedProduct(store.products[0].name);
-    }
-  }, [slugParam]);
+    if (!isPlaying) return;
+    const timer = window.setInterval(() => {
+      setAudioProgress((prev) => (prev >= 100 ? 0 : prev + 1.5));
+    }, 180);
+    return () => window.clearInterval(timer);
+  }, [isPlaying]);
 
-  const handleApplySubmit = (e: React.FormEvent) => {
+  const captionIndex = audioProgress < 34 ? 0 : audioProgress < 68 ? 1 : 2;
+  const elapsedSeconds = Math.round((audioProgress / 100) * 300);
+  const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, "0")}`;
+
+  const toggleBump = (id: string) => {
+    setSelectedBumps((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const openReservationModal = () => {
+    setFormError(null);
+    setSubmittedCode(null);
+    setModalOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!applicantName.trim() || !applicantPhone.trim()) return;
+    if (!applicantName.trim() || !applicantPhone.trim()) {
+      setFormError("성함(또는 닉네임)과 연락처(또는 이메일)를 입력해 주세요.");
+      return;
+    }
+
+    const code = `GYEOL-${String(Math.floor(1000 + Math.random() * 9000))}`;
+    const bumpSummary =
+      selectedBumpLabels.length > 0 ? ` + ${selectedBumpLabels.join(", ")}` : "";
+    const tierSummary = `[${selectedTier.name}]${bumpSummary} · ${formatKRW(totalPrice)}${
+      selectedTier.id === "concierge" ? "/월" : ""
+    }`;
 
     const store = loadSaasStore();
     const newSub = {
@@ -67,467 +213,942 @@ export default function PartnerLandingPage() {
       birthTime,
       calendar,
       gender,
-      productName: selectedProduct,
-      question: question.trim() || "전반적인 올해 운세와 대운 흐름이 궁금합니다.",
+      productName: tierSummary,
+      question: `[MBTI: ${mbti}] [예약코드: ${code}] ${
+        concern.trim() || "사주·관상·MBTI 3축 통합 리포트 및 디지털 결 부적을 신청합니다."
+      }`,
       status: "NEW" as const,
       createdAt: new Date().toISOString(),
     };
     store.submissions = [newSub, ...store.submissions];
     saveSaasStore(store);
-    setSubmitted(true);
+
+    setFormError(null);
+    setSubmittedCode(code);
   };
 
-  const enabledSections = config.sections.filter((s) => s.enabled);
-
   return (
-    <div className="min-h-screen bg-[#faf7f2] text-stone-900 pb-28">
-      {/* 상단 가맹점 네비게이션 */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#faf7f2]/90 border-b border-stone-200/80">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: config.accentColor || "#b8372a" }}
-            />
-            <span className="font-bold text-sm tracking-tight text-stone-900">{shopName}</span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-stone-200/70 text-stone-600 font-medium">
-              공식 인증 상담소
+    <div className="min-h-screen bg-[#050506] text-[#F4F0E8] flex justify-center selection:bg-[#C8A97E]/30 selection:text-[#F4F0E8]">
+      {/* 모바일 퍼스트 럭셔리 에디토리얼 캔버스 (PC에서도 앱 비율 유지) */}
+      <div className="w-full max-w-[460px] min-h-screen bg-[#09090B] relative shadow-[0_0_80px_rgba(0,0,0,0.9)] border-x border-white/[0.06] pb-28 overflow-x-clip">
+        {/* 상단 고정 미니 헤더 */}
+        <header className="sticky top-0 z-30 h-14 px-4 flex items-center justify-between bg-[#09090B]/85 backdrop-blur-xl border-b border-white/[0.06]">
+          <Link href={`/s/${slugParam}`} className="flex items-center gap-2.5 group">
+            <GyeolSealSvg className="w-6 h-7 transition-transform group-hover:scale-105" />
+            <div className="flex items-center gap-1.5 leading-none">
+              <span
+                className="text-[13px] tracking-[0.2em] text-[#C8A97E] font-medium italic"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                GYEOL
+              </span>
+              <span className="text-white/25 text-xs">|</span>
+              <span
+                className="text-[14px] text-[#F4F0E8] tracking-[0.12em]"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                결
+              </span>
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={openReservationModal}
+            className="text-[11px] font-semibold px-3.5 py-1.5 rounded-full bg-[#C8A97E] text-[#09090B] hover:bg-[#D8BC95] transition-colors active:scale-95"
+          >
+            예약
+          </button>
+        </header>
+
+        {/* HERO 섹션 */}
+        <section className="relative px-5 pt-10 pb-12 text-center overflow-hidden">
+          {/* 샴페인 골드 앰비언트 글로우 */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full opacity-30 blur-3xl"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(200,169,126,0.55) 0%, rgba(200,169,126,0.12) 45%, transparent 72%)",
+            }}
+          />
+
+          <div className="relative z-10 flex flex-col items-center">
+            <span className="font-data inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C8A97E]/30 bg-[#C8A97E]/[0.08] text-[10px] tracking-[0.18em] text-[#C8A97E] uppercase mb-6">
+              <Sparkles className="w-3 h-3" />
+              Private Digital Atelier
             </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/dashboard"
-              className="text-xs text-stone-500 hover:text-stone-900 px-2.5 py-1 rounded-md border border-stone-300/80 bg-white"
-            >
-              관리자 대시보드
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitted(false);
-                setModalOpen(true);
-              }}
-              className="text-xs font-semibold text-white px-3.5 py-1.5 rounded-full shadow-sm transition-transform active:scale-95"
-              style={{ backgroundColor: config.accentColor || "#b8372a" }}
-            >
-              상담 신청하기
-            </button>
-          </div>
-        </div>
-      </header>
 
-      {/* 랜딩페이지 섹션 렌더링 */}
-      <main className="max-w-3xl mx-auto px-4 pt-8 space-y-10">
-        {enabledSections.map((sec) => {
-          if (sec.type === "s-hero") {
-            return (
-              <section
-                key={sec.id}
-                className="relative overflow-hidden rounded-3xl bg-stone-900 text-stone-50 p-8 md:p-12 shadow-xl"
-              >
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {config.title}
-                </div>
-                <h1 className="text-2xl md:text-4xl font-bold leading-tight tracking-tight mb-4">
-                  {sec.headline}
-                </h1>
-                <p className="text-stone-300 text-sm md:text-base leading-relaxed mb-8">
-                  {sec.subheadline}
-                </p>
-                <div className="grid sm:grid-cols-2 gap-3 mb-8">
-                  {sec.items.map((item, i) => (
-                    <div
-                      key={i}
-                      className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"
-                    >
-                      {item.badge && (
-                        <span className="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 mb-1.5">
-                          {item.badge}
-                        </span>
-                      )}
-                      <div className="font-bold text-sm text-white">{item.title}</div>
-                      <div className="text-xs text-stone-300 mt-1">{item.desc}</div>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setModalOpen(true);
-                  }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl font-bold text-white shadow-lg transition-transform hover:-translate-y-0.5"
-                  style={{ backgroundColor: config.accentColor || "#b8372a" }}
-                >
-                  {config.ctaButtonText}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </section>
-            );
-          }
-
-          if (sec.type === "s-pain") {
-            return (
-              <section
-                key={sec.id}
-                className="bg-white rounded-3xl p-7 md:p-10 border border-stone-200/80 shadow-sm"
-              >
-                <span className="text-xs font-bold uppercase tracking-wider text-rose-700">
-                  WHY SAJULAB REPORT
-                </span>
-                <h2 className="text-xl md:text-2xl font-bold mt-1 mb-2">{sec.headline}</h2>
-                <p className="text-sm text-stone-600 mb-6">{sec.subheadline}</p>
-                <div className="space-y-3">
-                  {sec.items.map((item, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-3.5 p-4 rounded-2xl bg-stone-50 border border-stone-200/60"
-                    >
-                      <CheckCircle2 className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
-                      <div>
-                        <h3 className="font-bold text-sm text-stone-900">{item.title}</h3>
-                        <p className="text-xs text-stone-600 mt-1 leading-relaxed">{item.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          }
-
-          if (sec.type === "s-reviews") {
-            return (
-              <section
-                key={sec.id}
-                className="bg-white rounded-3xl p-7 md:p-10 border border-stone-200/80 shadow-sm"
-              >
-                <div className="flex items-center gap-1.5 text-amber-500 text-xs font-bold mb-1">
-                  <Star className="w-4 h-4 fill-amber-400" />
-                  실제 내담자 검증 후기
-                </div>
-                <h2 className="text-xl md:text-2xl font-bold mb-2">{sec.headline}</h2>
-                <p className="text-sm text-stone-600 mb-6">{sec.subheadline}</p>
-                <div className="grid gap-4">
-                  {sec.items.map((item, i) => (
-                    <div
-                      key={i}
-                      className="p-5 rounded-2xl bg-[#faf8f4] border border-stone-200/70"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <strong className="text-sm text-stone-900">{item.title}</strong>
-                        <span className="text-xs text-amber-500 font-bold">
-                          {item.badge || "★★★★★"}
-                        </span>
-                      </div>
-                      <p className="text-xs md:text-sm text-stone-700 leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          }
-
-          if (sec.type === "s-faq") {
-            return (
-              <section
-                key={sec.id}
-                className="bg-white rounded-3xl p-7 md:p-10 border border-stone-200/80 shadow-sm"
-              >
-                <div className="flex items-center gap-1.5 text-stone-500 text-xs font-bold mb-1">
-                  <HelpCircle className="w-4 h-4" />
-                  자주 묻는 질문
-                </div>
-                <h2 className="text-xl md:text-2xl font-bold mb-6">{sec.headline}</h2>
-                <div className="space-y-4">
-                  {sec.items.map((item, i) => (
-                    <div key={i} className="p-4 rounded-2xl bg-stone-50 border border-stone-200/60">
-                      <h3 className="font-bold text-sm text-stone-900 mb-1.5">{item.title}</h3>
-                      <p className="text-xs md:text-sm text-stone-600 leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            );
-          }
-
-          return (
-            <section
-              key={sec.id}
-              className="bg-white rounded-3xl p-7 md:p-10 border border-stone-200/80 shadow-sm"
-            >
-              <div className="flex items-center gap-1.5 text-stone-500 text-xs font-bold mb-1">
-                <BookOpen className="w-4 h-4" />
-                {sec.title}
-              </div>
-              <h2 className="text-xl md:text-2xl font-bold mb-2">{sec.headline}</h2>
-              <p className="text-sm text-stone-600 mb-6">{sec.subheadline}</p>
-              <div className="grid sm:grid-cols-2 gap-3.5">
-                {sec.items.map((item, i) => (
-                  <div
-                    key={i}
-                    className="p-4 rounded-2xl bg-stone-50 border border-stone-200/60"
-                  >
-                    <h3 className="font-bold text-sm text-stone-900 mb-1">{item.title}</h3>
-                    <p className="text-xs text-stone-600 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-
-        {/* 상담 상품 라인업 섹션 */}
-        <section className="bg-white rounded-3xl p-7 md:p-10 border border-stone-200/80 shadow-sm">
-          <div className="flex items-center gap-1.5 text-rose-700 text-xs font-bold mb-1">
-            <ShieldCheck className="w-4 h-4" />
-            프리미엄 리포트 라인업
-          </div>
-          <h2 className="text-xl md:text-2xl font-bold mb-2">
-            나에게 가장 필요한 사주 분석서를 선택하세요
-          </h2>
-          <p className="text-sm text-stone-600 mb-6">
-            모든 리포트는 정밀 만세력 연산과 Google Gemini 3 심층 감명을 거쳐 100페이지 분량의 웹북 & PDF로 제공됩니다.
-          </p>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {products.map((prod) => (
+            {/* 메인 D-1d 실링 링 */}
+            <div className="relative w-24 h-28 flex items-center justify-center mb-6">
               <div
-                key={prod.id}
-                className="flex flex-col justify-between p-5 rounded-2xl border border-stone-200 hover:border-stone-400 transition-all bg-[#faf8f4]"
+                aria-hidden="true"
+                className="absolute inset-0 rounded-[48px] border border-[#C8A97E]/25 scale-110"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-[44px] bg-gradient-to-b from-[#C8A97E]/15 to-transparent blur-md"
+              />
+              <GyeolSealSvg className="relative w-[72px] h-[90px] drop-shadow-[0_12px_28px_rgba(200,169,126,0.22)]" />
+            </div>
+
+            <h1
+              className="text-[29px] leading-[1.32] tracking-[-0.02em] font-medium text-[#F4F0E8] mb-4"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              사주, 관상, MBTI.
+              <br />
+              <span className="text-[#C8A97E]">따로 보지 마세요.</span>
+            </h1>
+
+            <p className="text-[13.5px] leading-[1.7] text-[#B8B2A7] max-w-[330px] mb-7">
+              타고난 결(사주), 드러난 결(관상), 마음의 결(MBTI)을
+              동시에 교차해 나만의 인생·커리어·관계 전략을 설계합니다.
+            </p>
+
+            {/* 핵심 가치 배지 3종 */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+              {["100% 디지털", "택배·재고 없음", "Zero-Leak 보안"].map((badge) => (
+                <span
+                  key={badge}
+                  className="font-data text-[10.5px] px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] text-[#D8D2C6]"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+
+            {/* 히어로 CTA */}
+            <div className="w-full space-y-2.5">
+              <button
+                type="button"
+                onClick={openReservationModal}
+                className="w-full h-13 py-3.5 rounded-2xl bg-[#C8A97E] text-[#09090B] font-semibold text-[14px] flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(200,169,126,0.25)] hover:bg-[#D8BC95] transition-all active:scale-[0.99]"
               >
-                <div>
-                  <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-900 text-white mb-2.5">
-                    {prod.chapterCount}챕터 정밀 분석
-                  </span>
-                  <h3 className="font-bold text-base text-stone-900 mb-1.5">{prod.name}</h3>
-                  <p className="text-xs text-stone-600 leading-relaxed mb-4">{prod.description}</p>
-                </div>
-                <div className="flex items-center justify-between pt-3 border-t border-stone-200/80">
-                  <strong className="text-lg font-extrabold text-stone-900">
-                    {prod.priceKrw.toLocaleString()}원
-                  </strong>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedProduct(prod.name);
-                      setSubmitted(false);
-                      setModalOpen(true);
-                    }}
-                    className="text-xs font-bold px-3.5 py-2 rounded-xl text-white"
-                    style={{ backgroundColor: config.accentColor || "#b8372a" }}
-                  >
-                    이 상품 신청
-                  </button>
-                </div>
-              </div>
-            ))}
+                내 결 예약하고 디지털 패키지 받기
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href="#gyeol-matrix"
+                className="w-full py-3 rounded-2xl border border-white/[0.12] bg-white/[0.02] text-[#D8D2C6] text-[13px] font-medium flex items-center justify-center hover:bg-white/[0.05] transition-colors"
+              >
+                결 매트릭스 보기
+              </a>
+            </div>
           </div>
         </section>
-      </main>
 
-      {/* 하단 플로팅 신청 바 (s-float) */}
-      {config.floatingBarEnabled && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-stone-900/95 backdrop-blur-md text-white border-t border-stone-700 px-4 py-3">
-          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-            <div className="text-xs md:text-sm font-medium truncate">
-              {config.floatingBarText}
+        {/* SECTION 1 — 결 매트릭스 (3축 교차 차별점) */}
+        <section id="gyeol-matrix" className="px-5 py-10 border-t border-white/[0.06]">
+          <div className="mb-5">
+            <span className="font-data text-[10px] tracking-[0.2em] text-[#C8A97E] uppercase">
+              01 · GYEOL Matrix
+            </span>
+            <h2
+              className="text-[22px] leading-[1.35] text-[#F4F0E8] mt-1.5"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              왜 사람들은 흔쾌히
+              <br />
+              ‘결’을 선택할까요?
+            </h2>
+          </div>
+
+          {/* 3탭 스위처 */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/[0.07] mb-4">
+            {GYEOL_MATRIX_TABS.map((tab) => {
+              const active = tab.id === activeMatrixId;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveMatrixId(tab.id)}
+                  className={`py-2.5 px-1.5 rounded-xl text-[11.5px] font-medium transition-all ${
+                    active
+                      ? "bg-[#C8A97E] text-[#09090B] font-semibold shadow-sm"
+                      : "text-[#A7A196] hover:text-[#F4F0E8]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 활성 탭 상세 카드 */}
+          <div className="rounded-3xl p-5 bg-gradient-to-b from-[#131317] to-[#0D0D10] border border-[#C8A97E]/25 shadow-lg">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <span className="font-data inline-block text-[10px] px-2 py-0.5 rounded-full bg-[#C8A97E]/15 text-[#C8A97E] mb-2">
+                  {activeMatrix.badge}
+                </span>
+                <h3 className="text-[16px] font-semibold leading-snug text-[#F4F0E8]">
+                  {activeMatrix.question}
+                </h3>
+              </div>
+              <div className="text-right shrink-0 pl-2 border-l border-white/[0.08]">
+                <div className="font-data text-[20px] font-semibold text-[#C8A97E] leading-none">
+                  {activeMatrix.metricValue}
+                </div>
+                <div className="font-data text-[9.5px] text-[#9A9488] mt-1">
+                  {activeMatrix.metricLabel}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+                <div className="text-[10.5px] font-medium text-[#8C867B] mb-1">
+                  기존 저가 운세 앱
+                </div>
+                <p className="text-[12.5px] text-[#9E988E] leading-relaxed line-through decoration-white/20">
+                  {activeMatrix.oldWay}
+                </p>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-[#C8A97E]/[0.08] border border-[#C8A97E]/30">
+                <div className="text-[10.5px] font-semibold text-[#C8A97E] mb-1">
+                  GYEOL | 결 매트릭스
+                </div>
+                <p className="text-[13px] text-[#F4F0E8] leading-[1.65]">
+                  {activeMatrix.gyeolWay}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2 — 100% 디지털 결과물 4종 쇼케이스 */}
+        <section className="px-5 py-10 border-t border-white/[0.06] space-y-5">
+          <div>
+            <span className="font-data text-[10px] tracking-[0.2em] text-[#C8A97E] uppercase">
+              02 · 100% Digital Deliverables
+            </span>
+            <h2
+              className="text-[22px] leading-[1.35] text-[#F4F0E8] mt-1.5"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              택배 기다림 없이,
+              <br />
+              내 손안의 프라이빗 소장품 4종
+            </h2>
+          </div>
+
+          {/* 1. 디지털 결 부적 (9:16 실시간 컬러 체험) */}
+          <div className="rounded-3xl p-5 bg-[#101014] border border-white/[0.08]">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-[#C8A97E]" />
+                <span className="text-[14px] font-semibold text-[#F4F0E8]">
+                  1. 디지털 결 부적
+                </span>
+              </div>
+              <span className="font-data text-[10px] text-[#C8A97E] px-2 py-0.5 rounded-full bg-[#C8A97E]/10 border border-[#C8A97E]/25">
+                9:16 잠금화면
+              </span>
+            </div>
+            <p className="text-[12.5px] text-[#A8A296] leading-relaxed mb-4">
+              실물 부적 배송 대신, 내 사주에 부족한 오행(용신)을 매일 스마트폰 화면으로 채우는
+              고화질 디지털 아트워크입니다. 아래 오행을 눌러 직접 체험해 보세요.
+            </p>
+
+            {/* 미니 9:16 스마트폰 목업 */}
+            <div className="flex justify-center mb-4">
+              <div
+                className={`relative w-[196px] h-[310px] rounded-[30px] p-4 flex flex-col justify-between bg-gradient-to-b ${activeAmulet.bgGradient} border transition-all duration-500 shadow-[0_20px_50px_rgba(0,0,0,0.65)]`}
+                style={{ borderColor: activeAmulet.ring }}
+              >
+                {/* 상단 노치 + 시간 */}
+                <div className="text-center">
+                  <div className="w-14 h-3.5 rounded-full bg-black/50 mx-auto mb-2.5" />
+                  <div className="font-data text-[9px] tracking-[0.16em] text-white/55">
+                    12월 31일 목요일
+                  </div>
+                  <div className="font-data text-[30px] font-light tracking-tight text-white/95 leading-tight">
+                    09:41
+                  </div>
+                </div>
+
+                {/* 중앙 한자 & 링 */}
+                <div className="flex flex-col items-center justify-center my-auto">
+                  <div
+                    className="w-24 h-24 rounded-full flex items-center justify-center relative transition-all duration-500"
+                    style={{
+                      boxShadow: `0 0 36px ${activeAmulet.ring}, inset 0 0 18px ${activeAmulet.ring}`,
+                      border: `1.5px solid ${activeAmulet.accent}`,
+                    }}
+                  >
+                    <span
+                      className="text-[46px] leading-none transition-colors duration-500"
+                      style={{
+                        color: activeAmulet.accent,
+                        fontFamily: "var(--font-serif)",
+                      }}
+                    >
+                      {activeAmulet.hanja}
+                    </span>
+                  </div>
+                  <div
+                    className="mt-3 text-[11px] font-medium tracking-[0.12em] transition-colors duration-500"
+                    style={{ color: activeAmulet.accent }}
+                  >
+                    {activeAmulet.keyword}
+                  </div>
+                </div>
+
+                {/* 하단 다짐 문구 */}
+                <div className="text-center">
+                  <p className="text-[10.5px] leading-[1.55] text-white/80 mb-2 break-keep">
+                    “{activeAmulet.affirmation}”
+                  </p>
+                  <div className="font-data text-[8.5px] tracking-[0.22em] text-white/40 uppercase">
+                    GYEOL · {activeAmulet.id}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 오행 버튼 5종 */}
+            <div className="grid grid-cols-5 gap-1.5">
+              {OHAENG_AMULET_STYLES.map((style) => {
+                const isSelected = style.id === activeAmuletId;
+                return (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() => setActiveAmuletId(style.id)}
+                    className={`py-2 px-1 rounded-xl border text-center transition-all ${
+                      isSelected
+                        ? "bg-white/[0.08] border-[#C8A97E] text-[#F4F0E8]"
+                        : "bg-white/[0.02] border-white/[0.08] text-[#9A9488] hover:border-white/20"
+                    }`}
+                  >
+                    <div
+                      className="text-[15px] leading-none mb-1"
+                      style={{
+                        fontFamily: "var(--font-serif)",
+                        color: isSelected ? style.accent : undefined,
+                      }}
+                    >
+                      {style.hanja}
+                    </div>
+                    <div className="text-[9.5px] tracking-tight truncate">
+                      {style.label.split(" · ")[0]}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2. 맞춤형 5분 음성 브리핑 */}
+          <div className="rounded-3xl p-5 bg-[#101014] border border-white/[0.08]">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Headphones className="w-4 h-4 text-[#C8A97E]" />
+                <span className="text-[14px] font-semibold text-[#F4F0E8]">
+                  2. 5분 맞춤형 음성 브리핑
+                </span>
+              </div>
+              <span className="font-data text-[10px] text-[#B8B2A7]">MP3 · 05:00</span>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#09090B] border border-[#C8A97E]/20">
+              <div className="flex items-center gap-3 mb-3">
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  aria-label={isPlaying ? "음성 미리듣기 일시정지" : "음성 미리듣기 재생"}
+                  className="w-10 h-10 rounded-full bg-[#C8A97E] text-[#09090B] flex items-center justify-center shrink-0 hover:bg-[#D8BC95] transition-colors active:scale-95"
+                >
+                  {isPlaying ? (
+                    <Pause className="w-4 h-4 fill-current" />
+                  ) : (
+                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                  )}
+                </button>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[12.5px] font-medium text-[#F4F0E8] truncate">
+                    [샘플] 2027 상반기 결 핵심 전략
+                  </div>
+                  <div className="font-data text-[10px] text-[#9A9488] mt-0.5">
+                    {elapsedLabel} / 05:00 · {isPlaying ? "재생 중" : "터치해서 미리듣기"}
+                  </div>
+                </div>
+              </div>
+
+              {/* 파형 시각화 */}
+              <div className="flex items-end justify-between gap-[3px] h-9 mb-3 px-0.5">
+                {WAVE_HEIGHTS.map((h, i) => {
+                  const pct = (i / WAVE_HEIGHTS.length) * 100;
+                  const played = pct <= audioProgress;
+                  return (
+                    <div
+                      key={i}
+                      className="flex-1 rounded-full transition-all duration-300"
+                      style={{
+                        height: `${isPlaying && played ? Math.min(100, h + 10) : h * 0.85}%`,
+                        backgroundColor: played ? "#C8A97E" : "rgba(255,255,255,0.14)",
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              <p className="text-[12px] leading-[1.6] text-[#CFC9BE] italic border-t border-white/[0.06] pt-2.5">
+                {AUDIO_CAPTIONS[captionIndex]}
+              </p>
+            </div>
+          </div>
+
+          {/* 3. 웹북 & 셀프 인쇄 PDF / 4. 카톡 3줄 알림 */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-3xl p-4 bg-[#101014] border border-white/[0.08] flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <FileText className="w-3.5 h-3.5 text-[#C8A97E]" />
+                  <span className="text-[12.5px] font-semibold text-[#F4F0E8]">
+                    3. 웹북 &amp; PDF
+                  </span>
+                </div>
+                <div className="rounded-xl p-3 bg-gradient-to-br from-[#171410] to-[#0B0B0D] border border-[#C8A97E]/35 mb-2.5">
+                  <div className="font-data text-[8.5px] tracking-[0.18em] text-[#C8A97E] mb-1">
+                    DOSSIER · 2027
+                  </div>
+                  <div
+                    className="text-[13px] leading-snug text-[#F4F0E8] mb-2"
+                    style={{ fontFamily: "var(--font-serif)" }}
+                  >
+                    Private 결<br />리포트 &amp; 카드
+                  </div>
+                  <div className="h-[1px] w-8 bg-[#C8A97E]/50" />
+                </div>
+              </div>
+              <p className="text-[11px] leading-[1.55] text-[#A8A296]">
+                평생 웹북 열람 + 인쇄소 바로 출력용 고화질 A4 PDF · 포켓 결 카드
+              </p>
+            </div>
+
+            <div className="rounded-3xl p-4 bg-[#101014] border border-white/[0.08] flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 mb-2.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-[#C8A97E]" />
+                  <span className="text-[12.5px] font-semibold text-[#F4F0E8]">
+                    4. 카톡 3줄 알림
+                  </span>
+                </div>
+                <div className="rounded-xl p-3 bg-[#1A1A20] border border-white/[0.08] space-y-1.5 mb-2.5">
+                  <div className="text-[9.5px] font-semibold text-[#C8A97E]">
+                    이달의 결 요약
+                  </div>
+                  <div className="text-[10.5px] text-[#E8E2D7] leading-[1.45]">
+                    · 계약은 14일 이후 유리
+                    <br />· 컬러: 딥 네이비 &amp; 골드
+                    <br />· 무리한 설득보다 경청
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] leading-[1.55] text-[#A8A296]">
+                바쁜 일상 속 10초 만에 확인하는 개인화 타이밍 · 액션 체크리스트
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3 — 100% 디지털 티어 선택 & 실시간 금액 계산기 */}
+        <section id="gyeol-pricing" className="px-5 py-10 border-t border-white/[0.06]">
+          <div className="mb-5">
+            <span className="font-data text-[10px] tracking-[0.2em] text-[#C8A97E] uppercase">
+              03 · Digital Collection
+            </span>
+            <h2
+              className="text-[22px] leading-[1.35] text-[#F4F0E8] mt-1.5"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              필요한 깊이만큼 선택하세요
+            </h2>
+            <p className="text-[12.5px] text-[#A8A296] mt-1">
+              배송비 0원 · 모든 구성은 100% 온라인으로 안전하게 전달됩니다.
+            </p>
+          </div>
+
+          {/* 5티어 선택 카드 */}
+          <div className="space-y-2.5 mb-6">
+            {GYEOL_DIGITAL_TIERS.map((tier) => {
+              const selected = tier.id === selectedTierId;
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  onClick={() => setSelectedTierId(tier.id)}
+                  className={`w-full text-left rounded-2xl p-4 border transition-all relative ${
+                    selected
+                      ? "bg-[#C8A97E]/[0.08] border-[#C8A97E] shadow-[0_8px_24px_rgba(200,169,126,0.12)]"
+                      : tier.highlight
+                      ? "bg-[#131210] border-[#C8A97E]/40 hover:border-[#C8A97E]/70"
+                      : "bg-[#101014] border-white/[0.08] hover:border-white/20"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-data text-[9.5px] tracking-[0.14em] text-[#A8A296]">
+                          {tier.code}
+                        </span>
+                        {tier.badge && (
+                          <span className="font-data text-[9px] font-semibold px-2 py-0.5 rounded-full bg-[#C8A97E] text-[#09090B]">
+                            {tier.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[15px] font-semibold text-[#F4F0E8]">
+                        {tier.name}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-data text-[16px] font-semibold text-[#C8A97E]">
+                        {formatKRW(tier.price)}
+                      </div>
+                      <div className="text-[10px] text-[#9A9488]">{tier.turnaround}</div>
+                    </div>
+                  </div>
+
+                  <p className="text-[12px] text-[#B8B2A7] mb-2.5">{tier.subtitle}</p>
+
+                  {selected && (
+                    <ul className="space-y-1.5 pt-2.5 border-t border-[#C8A97E]/20">
+                      {tier.includes.map((inc, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2 text-[11.5px] text-[#E6E0D4]"
+                        >
+                          <Check className="w-3.5 h-3.5 text-[#C8A97E] shrink-0 mt-0.5" />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 무배송 Order Bump 추가 옵션 3종 */}
+          <div className="rounded-3xl p-4 bg-[#101014] border border-white/[0.08] mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[13px] font-semibold text-[#F4F0E8]">
+                함께 담는 디지털 옵션
+              </span>
+              <span className="font-data text-[9.5px] text-[#C8A97E]">선택 사항</span>
+            </div>
+
+            <div className="space-y-2">
+              {GYEOL_ORDER_BUMPS.map((bump) => {
+                const checked = selectedBumps.includes(bump.id);
+                return (
+                  <button
+                    key={bump.id}
+                    type="button"
+                    onClick={() => toggleBump(bump.id)}
+                    className={`w-full text-left p-3 rounded-2xl border flex items-start gap-3 transition-all ${
+                      checked
+                        ? "bg-[#C8A97E]/[0.08] border-[#C8A97E]/60"
+                        : "bg-white/[0.02] border-white/[0.07] hover:border-white/15"
+                    }`}
+                  >
+                    <span
+                      className={`w-4.5 h-4.5 rounded-md mt-0.5 flex items-center justify-center shrink-0 border transition-colors ${
+                        checked
+                          ? "bg-[#C8A97E] border-[#C8A97E] text-[#09090B]"
+                          : "border-white/25"
+                      }`}
+                    >
+                      {checked && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[12.5px] font-medium text-[#F4F0E8]">
+                          {bump.title}
+                        </span>
+                        <span className="font-data text-[9px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#B8B2A7]">
+                          {bump.tag}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#9A9488] mt-0.5">{bump.desc}</p>
+                    </div>
+                    <div className="font-data text-[12px] font-semibold text-[#C8A97E] shrink-0">
+                      +{formatKRW(bump.price)}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 실시간 견적 요약 박스 */}
+          <div className="rounded-2xl p-4 bg-gradient-to-r from-[#14120F] to-[#101014] border border-[#C8A97E]/30 flex items-center justify-between">
+            <div>
+              <div className="text-[11px] text-[#A8A296]">현재 선택 구성 예상 금액</div>
+              <div className="text-[12.5px] font-medium text-[#F4F0E8] mt-0.5">
+                {selectedTier.name}
+                {selectedBumpLabels.length > 0 && ` + 옵션 ${selectedBumpLabels.length}개`}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="font-data text-[20px] font-semibold text-[#C8A97E]">
+                {formatKRW(totalPrice)}
+              </div>
+              {selectedTier.id === "concierge" && (
+                <div className="text-[9.5px] text-[#9A9488]">월 구독 기준</div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4 — Zero-Leak 보안 보증 + FAQ 아코디언 */}
+        <section className="px-5 py-10 border-t border-white/[0.06] space-y-6">
+          <div className="rounded-3xl p-5 bg-[#0D100F] border border-[#C8A97E]/25">
+            <div className="flex items-center gap-2.5 mb-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#C8A97E]/15 flex items-center justify-center">
+                <ShieldCheck className="w-4 h-4 text-[#C8A97E]" />
+              </div>
+              <div>
+                <div className="font-data text-[10px] tracking-[0.16em] text-[#C8A97E] uppercase">
+                  Zero-Leak Guarantee
+                </div>
+                <div className="text-[14px] font-semibold text-[#F4F0E8]">
+                  프라이버시 익명화 보증
+                </div>
+              </div>
+            </div>
+            <p className="text-[12px] leading-[1.65] text-[#B8B2A7]">
+              실명·연락처·얼굴 원본은 외부 AI로 전송되지 않으며, 고객 코드(예:{" "}
+              <span className="font-data text-[#E6E0D4]">GYEOL-1042</span>)로 익명화된 특성값만
+              안전하게 분석됩니다.
+            </p>
+            <div className="flex items-center gap-1.5 mt-3 text-[11px] text-[#9A9488]">
+              <Lock className="w-3 h-3 text-[#C8A97E]" />
+              <span>예약 완료 시 개인 전용 비공개 코드가 즉시 발급됩니다.</span>
+            </div>
+          </div>
+
+          {/* FAQ */}
+          <div>
+            <span className="font-data text-[10px] tracking-[0.2em] text-[#C8A97E] uppercase">
+              04 · FAQ
+            </span>
+            <h2
+              className="text-[20px] text-[#F4F0E8] mt-1 mb-3.5"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              자주 묻는 질문
+            </h2>
+            <div className="space-y-2">
+              {GYEOL_FAQ_ITEMS.map((item, idx) => {
+                const open = openFaqIdx === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-2xl bg-[#101014] border border-white/[0.08] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(open ? null : idx)}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left"
+                    >
+                      <span className="text-[13px] font-medium text-[#F4F0E8] leading-snug">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#C8A97E] shrink-0 transition-transform ${
+                          open ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {open && (
+                      <div className="px-4 pb-4 text-[12px] leading-[1.68] text-[#B8B2A7] border-t border-white/[0.05] pt-2.5">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 미니 푸터 */}
+        <footer className="px-5 pt-4 pb-10 border-t border-white/[0.06] text-center space-y-3">
+          <div className="flex items-center justify-center gap-2">
+            <GyeolSealSvg className="w-5 h-6" />
+            <span
+              className="text-[12px] tracking-[0.2em] text-[#C8A97E] italic"
+              style={{ fontFamily: "var(--font-serif)" }}
+            >
+              GYEOL | 결
+            </span>
+          </div>
+          <p className="text-[10.5px] text-[#78736A]">
+            사주 · 관상 · MBTI 프라이빗 디지털 아틀리에
+          </p>
+          <div className="flex items-center justify-center gap-4 text-[11px] text-[#8E887E]">
+            <Link href="/atelier" className="hover:text-[#C8A97E] transition-colors">
+              아틀리에 콘솔
+            </Link>
+            <span className="text-white/15">·</span>
+            <Link href="/dashboard" className="hover:text-[#C8A97E] transition-colors">
+              예약 관리 CRM
+            </Link>
+            <span className="text-white/15">·</span>
+            <Link href="/persona" className="hover:text-[#C8A97E] transition-colors">
+              페르소나 진단
+            </Link>
+          </div>
+        </footer>
+
+        {/* 하단 고정 엄지존(Thumb-Zone) 예약 바 */}
+        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] z-30 px-4 py-3 bg-[#09090B]/92 backdrop-blur-xl border-t border-[#C8A97E]/20">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[10px] text-[#A8A296] truncate">{selectedTier.name}</div>
+              <div className="font-data text-[16px] font-semibold text-[#C8A97E] leading-tight">
+                {formatKRW(totalPrice)}
+                {selectedTier.id === "concierge" ? (
+                  <span className="text-[10px] font-normal text-[#A8A296]"> /월</span>
+                ) : null}
+              </div>
             </div>
             <button
               type="button"
-              onClick={() => {
-                setSubmitted(false);
-                setModalOpen(true);
-              }}
-              className="shrink-0 px-5 py-2.5 rounded-full text-xs md:text-sm font-bold text-white shadow-md"
-              style={{ backgroundColor: config.accentColor || "#b8372a" }}
+              onClick={openReservationModal}
+              className="shrink-0 px-5 py-3 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_8px_20px_rgba(200,169,126,0.28)] hover:bg-[#D8BC95] transition-all active:scale-95"
             >
-              {config.ctaButtonText}
+              프라이빗 예약 신청
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
-      )}
 
-      {/* 상담 신청 모달 */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+        {/* 슬라이드업 모바일 바텀시트 예약 모달 (무배송 · 100% 디지털) */}
+        {modalOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setModalOpen(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reservation-modal-title"
+              className="w-full max-w-[460px] max-h-[90vh] overflow-y-auto rounded-t-[28px] bg-[#101014] border-t border-x border-[#C8A97E]/25 px-5 pt-4 pb-8 shadow-2xl"
             >
-              <X className="w-5 h-5" />
-            </button>
-
-            {submitted ? (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-bold text-stone-900">
-                  {applicantName}님의 사주 분석 신청이 접수되었습니다!
-                </h3>
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  가맹점 관리자 대시보드(<b>/dashboard</b>)의 신청 내역에 즉시 등록되었으며,
-                  수석 상담가가 정밀 리포트를 생성하여 알림톡으로 발송해 드립니다.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-                  <Link
-                    href="/dashboard"
-                    className="flex-1 py-3 px-4 rounded-xl bg-stone-900 text-white text-sm font-bold text-center"
-                  >
-                    대시보드에서 접수 확인 & 리포트 생성
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(false)}
-                    className="py-3 px-4 rounded-xl bg-stone-100 text-stone-700 text-sm font-semibold"
-                  >
-                    닫기
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleApplySubmit} className="space-y-4">
-                <div className="flex items-center gap-2 text-rose-700 text-xs font-bold">
-                  <MessageSquareHeart className="w-4 h-4" />
-                  {shopName} 정밀 감명 신청서
-                </div>
-                <h3 className="text-xl font-bold text-stone-900">
-                  내 사주 원국 & 대운 분석 신청하기
-                </h3>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      성함 *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={applicantName}
-                      onChange={(e) => setApplicantName(e.target.value)}
-                      placeholder="홍길동"
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      연락처 (알림톡 수신) *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      value={applicantPhone}
-                      onChange={(e) => setApplicantPhone(e.target.value)}
-                      placeholder="010-1234-5678"
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      생년월일 *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={birthDate}
-                      onChange={(e) => setBirthDate(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      출생 시각 (모르면 비움)
-                    </label>
-                    <input
-                      type="time"
-                      value={birthTime}
-                      onChange={(e) => setBirthTime(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      양력 / 음력
-                    </label>
-                    <select
-                      value={calendar}
-                      onChange={(e) => setCalendar(e.target.value as "solar" | "lunar" | "leap")}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl bg-white"
-                    >
-                      <option value="solar">양력</option>
-                      <option value="lunar">음력 (평달)</option>
-                      <option value="leap">음력 (윤달)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      성별
-                    </label>
-                    <select
-                      value={gender}
-                      onChange={(e) => setGender(e.target.value as "female" | "male")}
-                      className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl bg-white"
-                    >
-                      <option value="female">여성 (坤命)</option>
-                      <option value="male">남성 (乾命)</option>
-                    </select>
-                  </div>
-                </div>
-
+              <div className="w-10 h-1 rounded-full bg-white/15 mx-auto mb-4" />
+              <div className="flex items-start justify-between mb-4">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    희망 리포트 상품
-                  </label>
-                  <select
-                    value={selectedProduct}
-                    onChange={(e) => setSelectedProduct(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl bg-white"
+                  <span className="font-data text-[10px] tracking-[0.18em] text-[#C8A97E] uppercase">
+                    Private Reservation
+                  </span>
+                  <h3
+                    id="reservation-modal-title"
+                    className="text-[19px] text-[#F4F0E8] mt-0.5"
+                    style={{ fontFamily: "var(--font-serif)" }}
                   >
-                    {products.map((p) => (
-                      <option key={p.id} value={p.name}>
-                        {p.name} ({p.priceKrw.toLocaleString()}원)
-                      </option>
-                    ))}
-                  </select>
+                    {submittedCode ? "예약이 접수되었습니다" : "디지털 결 예약 신청"}
+                  </h3>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    가장 집중해서 보고 싶은 고민 (이직, 사업, 재물, 연애/결혼 등)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    placeholder="예: 올해 하반기에 1인 창업이나 이직을 해도 될지, 재물운 흐름이 궁금합니다."
-                    className="w-full px-3 py-2 text-sm border border-stone-300 rounded-xl"
-                  />
-                </div>
-
                 <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-xl text-white font-bold text-sm shadow-md"
-                  style={{ backgroundColor: config.accentColor || "#b8372a" }}
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="닫기"
+                  className="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-[#A8A296] hover:text-[#F4F0E8]"
                 >
-                  사주 분석 신청 완료하기
+                  <X className="w-4 h-4" />
                 </button>
-              </form>
-            )}
+              </div>
+
+              {submittedCode ? (
+                <div className="py-4 text-center space-y-5">
+                  <div className="w-14 h-14 rounded-full bg-[#C8A97E]/15 border border-[#C8A97E]/40 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-7 h-7 text-[#C8A97E]" />
+                  </div>
+                  <div>
+                    <div className="font-data text-[11px] text-[#A8A296] mb-1">
+                      비공개 예약 코드
+                    </div>
+                    <div className="font-data text-[24px] font-semibold tracking-[0.08em] text-[#C8A97E]">
+                      {submittedCode}
+                    </div>
+                    <p className="text-[12.5px] leading-[1.65] text-[#B8B2A7] mt-3">
+                      <strong className="text-[#F4F0E8]">{selectedTier.name}</strong>
+                      {selectedBumpLabels.length > 0 && ` (+ ${selectedBumpLabels.join(", ")})`}
+                      <br />
+                      총 <span className="font-data text-[#C8A97E]">{formatKRW(totalPrice)}</span> 구성이
+                      CRM 대시보드에 안전하게 접수되었습니다.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <Link
+                      href="/atelier"
+                      className="w-full py-3.5 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                    >
+                      아틀리에에서 분석 이어가기
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      href="/persona"
+                      className="w-full py-3 rounded-2xl border border-white/[0.12] text-[#E6E0D4] text-[13px] font-medium flex items-center justify-center"
+                    >
+                      관상 · MBTI 사전 진단 보기
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-3.5">
+                  {/* 선택 구성 요약 */}
+                  <div className="p-3 rounded-2xl bg-[#C8A97E]/[0.08] border border-[#C8A97E]/30 flex items-center justify-between text-[12px]">
+                    <div className="min-w-0 pr-2">
+                      <div className="font-semibold text-[#F4F0E8] truncate">
+                        {selectedTier.name}
+                      </div>
+                      {selectedBumpLabels.length > 0 && (
+                        <div className="text-[10.5px] text-[#C8A97E] truncate">
+                          + {selectedBumpLabels.join(", ")}
+                        </div>
+                      )}
+                    </div>
+                    <div className="font-data text-[15px] font-semibold text-[#C8A97E] shrink-0">
+                      {formatKRW(totalPrice)}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">
+                        성함 또는 닉네임 *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={applicantName}
+                        onChange={(e) => setApplicantName(e.target.value)}
+                        placeholder="예: 김지민"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[13px] text-[#F4F0E8] placeholder:text-[#66615A] focus:outline-none focus:border-[#C8A97E]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">
+                        연락처 / 이메일 *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={applicantPhone}
+                        onChange={(e) => setApplicantPhone(e.target.value)}
+                        placeholder="010-0000-0000"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[13px] text-[#F4F0E8] placeholder:text-[#66615A] focus:outline-none focus:border-[#C8A97E]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">생년월일</label>
+                      <input
+                        type="date"
+                        value={birthDate}
+                        onChange={(e) => setBirthDate(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] [color-scheme:dark] focus:outline-none focus:border-[#C8A97E]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">출생 시각</label>
+                      <input
+                        type="time"
+                        value={birthTime}
+                        onChange={(e) => setBirthTime(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] [color-scheme:dark] focus:outline-none focus:border-[#C8A97E]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">양/음력</label>
+                      <select
+                        value={calendar}
+                        onChange={(e) =>
+                          setCalendar(e.target.value as "solar" | "lunar" | "leap")
+                        }
+                        className="w-full px-2.5 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] focus:outline-none focus:border-[#C8A97E]"
+                      >
+                        <option value="solar">양력</option>
+                        <option value="lunar">음력</option>
+                        <option value="leap">윤달</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">성별</label>
+                      <select
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value as "female" | "male")}
+                        className="w-full px-2.5 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] focus:outline-none focus:border-[#C8A97E]"
+                      >
+                        <option value="female">여성</option>
+                        <option value="male">남성</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#B8B2A7] mb-1">MBTI</label>
+                      <select
+                        value={mbti}
+                        onChange={(e) => setMbti(e.target.value)}
+                        className="w-full px-2.5 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] focus:outline-none focus:border-[#C8A97E]"
+                      >
+                        {MBTI_LIST.map((type) => (
+                          <option key={type} value={type}>
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-[#B8B2A7] mb-1">
+                      가장 궁금한 고민 (선택)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={concern}
+                      onChange={(e) => setConcern(e.target.value)}
+                      placeholder="이직·창업 타이밍, 연애/결혼 궁합, 이미지 보완 등 자유롭게 남겨 주세요."
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] placeholder:text-[#66615A] focus:outline-none focus:border-[#C8A97E] resize-none"
+                    />
+                  </div>
+
+                  {formError && (
+                    <div className="text-[11.5px] text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2">
+                      {formError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="w-full py-3.5 rounded-2xl bg-[#C8A97E] text-[#09090B] font-semibold text-[14px] hover:bg-[#D8BC95] transition-colors active:scale-[0.99]"
+                  >
+                    {formatKRW(totalPrice)} 프라이빗 예약 접수하기
+                  </button>
+
+                  <p className="text-[10.5px] text-center text-[#8C867B]">
+                    배송 주소 입력 없이 100% 디지털 파일·음성·웹북으로 전달됩니다.
+                  </p>
+                </form>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
