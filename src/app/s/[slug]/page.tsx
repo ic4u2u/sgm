@@ -28,6 +28,7 @@ import {
   type GyeolTierId,
 } from "@/lib/gyeol-digital-catalog";
 import { loadSaasStore, saveSaasStore } from "@/lib/store-data";
+import { OhaengGlyph } from "@/components/gyeol/OhaengGlyph";
 
 const MBTI_LIST = [
   "모름",
@@ -451,59 +452,226 @@ export default function GyeolMobileLandingPage() {
               고화질 디지털 아트워크입니다. 아래 오행을 눌러 직접 체험해 보세요.
             </p>
 
-            {/* 미니 9:16 스마트폰 목업 */}
-            <div className="flex justify-center mb-4">
+            {/* 미니 9:16 살아있는 디지털 결 부적 목업 */}
+            <div className="flex flex-col items-center mb-4">
               <div
-                className={`relative w-[196px] h-[310px] rounded-[30px] p-4 flex flex-col justify-between bg-gradient-to-b ${activeAmulet.bgGradient} border transition-all duration-500 shadow-[0_20px_50px_rgba(0,0,0,0.65)]`}
-                style={{ borderColor: activeAmulet.ring }}
+                className="relative w-[224px] h-[368px] rounded-[34px] p-4 flex flex-col justify-between overflow-hidden border transition-all duration-700 shadow-[0_28px_70px_rgba(0,0,0,0.75)]"
+                style={{
+                  background: activeAmulet.canvasBg,
+                  borderColor: activeAmulet.ring,
+                  boxShadow: `0 24px 60px rgba(0,0,0,0.72), 0 0 38px ${activeAmulet.auraBg}`,
+                  ["--amulet-glow" as string]: activeAmulet.ring,
+                }}
               >
+                {/* 은은한 대각선 금박 유리 광택 스윕 */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-16 gyeol-shimmer-sweep"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${activeAmulet.accentSoft}2E, transparent)`,
+                  }}
+                />
+
+                {/* 중앙 배경 우주 성운(Nebula) 호흡 오라 */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[44%] left-1/2 w-56 h-56 rounded-full blur-2xl gyeol-nebula"
+                  style={{
+                    background: `conic-gradient(from 40deg, ${activeAmulet.auraBg}, transparent 38%, ${activeAmulet.accentSoft}44 62%, transparent 86%, ${activeAmulet.auraBg})`,
+                  }}
+                />
+
+                {/* 우주 별자리 배경 (은은하게 반짝이는 별빛) */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {[
+                    { left: "12%", top: "14%", delay: "0s", size: 2 },
+                    { left: "84%", top: "18%", delay: "1.3s", size: 2.5 },
+                    { left: "22%", top: "29%", delay: "2.4s", size: 1.5 },
+                    { left: "78%", top: "32%", delay: "0.7s", size: 2 },
+                    { left: "11%", top: "54%", delay: "1.9s", size: 1.5 },
+                    { left: "89%", top: "52%", delay: "3.1s", size: 2 },
+                    { left: "16%", top: "79%", delay: "0.4s", size: 2.5 },
+                    { left: "83%", top: "82%", delay: "2.7s", size: 2 },
+                    { left: "58%", top: "12%", delay: "1.6s", size: 1.5 },
+                    { left: "36%", top: "87%", delay: "2.9s", size: 1.5 },
+                  ].map((star, i) => (
+                    <span
+                      key={i}
+                      className="gyeol-star absolute rounded-full bg-white"
+                      style={{
+                        left: star.left,
+                        top: star.top,
+                        width: star.size,
+                        height: star.size,
+                        boxShadow: `0 0 6px ${activeAmulet.accent}`,
+                        animationDelay: star.delay,
+                      }}
+                    />
+                  ))}
+                </div>
+
+                {/* 떠오르는 미세한 빛 입자(기운의 흐름) */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  {[
+                    { left: "18%", top: "62%", delay: "0s", size: 3 },
+                    { left: "32%", top: "74%", delay: "1.4s", size: 2.5 },
+                    { left: "50%", top: "68%", delay: "2.8s", size: 3 },
+                    { left: "69%", top: "76%", delay: "0.9s", size: 2 },
+                    { left: "82%", top: "60%", delay: "2.1s", size: 3 },
+                    { left: "42%", top: "48%", delay: "3.4s", size: 2 },
+                  ].map((mote, i) => (
+                    <span
+                      key={i}
+                      className="gyeol-mote absolute rounded-full"
+                      style={{
+                        left: mote.left,
+                        top: mote.top,
+                        width: mote.size,
+                        height: mote.size,
+                        backgroundColor: activeAmulet.accent,
+                        boxShadow: `0 0 8px ${activeAmulet.accent}`,
+                        animationDelay: mote.delay,
+                      }}
+                    />
+                  ))}
+                </div>
+
                 {/* 상단 노치 + 시간 */}
-                <div className="text-center">
-                  <div className="w-14 h-3.5 rounded-full bg-black/50 mx-auto mb-2.5" />
-                  <div className="font-data text-[9px] tracking-[0.16em] text-white/55">
+                <div className="relative z-10 text-center">
+                  <div className="w-16 h-3.5 rounded-full bg-black/60 border border-white/[0.06] mx-auto mb-2.5" />
+                  <div className="font-data text-[9px] tracking-[0.18em] text-white/60">
                     12월 31일 목요일
                   </div>
-                  <div className="font-data text-[30px] font-light tracking-tight text-white/95 leading-tight">
+                  <div className="font-data text-[31px] font-light tracking-tight text-white/95 leading-tight drop-shadow">
                     09:41
                   </div>
                 </div>
 
-                {/* 중앙 한자 & 링 */}
-                <div className="flex flex-col items-center justify-center my-auto">
-                  <div
-                    className="w-24 h-24 rounded-full flex items-center justify-center relative transition-all duration-500"
-                    style={{
-                      boxShadow: `0 0 36px ${activeAmulet.ring}, inset 0 0 18px ${activeAmulet.ring}`,
-                      border: `1.5px solid ${activeAmulet.accent}`,
-                    }}
-                  >
+                {/* 중앙: 우주에서 안으로 쏟아져 들어오는 8방위 기운 + 이중 수축 파동 + 살아있는 한자 인장 */}
+                <div className="relative z-10 flex flex-col items-center justify-center my-auto">
+                  <div className="relative w-36 h-36 flex items-center justify-center">
+                    {/* 8방위 우주 기운 유입 빛줄기 */}
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, idx) => (
+                      <span
+                        key={angle}
+                        aria-hidden="true"
+                        className="gyeol-cosmic-stream absolute left-1/2 top-1/2 h-[2px] w-10 rounded-full origin-left -mt-[1px]"
+                        style={{
+                          ["--stream-angle" as string]: `${angle}deg`,
+                          background: `linear-gradient(90deg, ${activeAmulet.accent}, ${activeAmulet.accentSoft}, transparent)`,
+                          boxShadow: `0 0 8px ${activeAmulet.accent}`,
+                          animationDelay: `${idx * 0.42}s`,
+                        }}
+                      />
+                    ))}
+
+                    {/* 기운 유입 수축 링 1 & 2 */}
                     <span
-                      className="text-[46px] leading-none transition-colors duration-500"
+                      aria-hidden="true"
+                      className="gyeol-energy-ring absolute inset-2 rounded-full border"
+                      style={{ borderColor: activeAmulet.accent }}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="gyeol-energy-ring-delay absolute inset-2 rounded-full border"
+                      style={{ borderColor: activeAmulet.accentSoft }}
+                    />
+
+                    {/* 외곽 시계방향 천체·방위 링 */}
+                    <svg
+                      viewBox="0 0 160 160"
+                      className="gyeol-orbit-cw absolute inset-0 w-full h-full opacity-80"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="72"
+                        fill="none"
+                        stroke={activeAmulet.accent}
+                        strokeWidth="0.7"
+                        strokeDasharray="3 5"
+                        strokeOpacity="0.65"
+                      />
+                      <polygon points="80,4 83,10 80,14 77,10" fill={activeAmulet.accent} />
+                      <polygon points="80,156 83,150 80,146 77,150" fill={activeAmulet.accent} />
+                      <polygon points="4,80 10,77 14,80 10,83" fill={activeAmulet.accent} />
+                      <polygon points="156,80 150,77 146,80 150,83" fill={activeAmulet.accent} />
+                    </svg>
+
+                    {/* 내곽 반시계방향 이중 링 */}
+                    <svg
+                      viewBox="0 0 160 160"
+                      className="gyeol-orbit-ccw absolute inset-2.5 w-[calc(100%-20px)] h-[calc(100%-20px)] opacity-65"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="62"
+                        fill="none"
+                        stroke={activeAmulet.accentSoft}
+                        strokeWidth="0.8"
+                        strokeDasharray="18 8 4 8"
+                      />
+                      <circle cx="80" cy="18" r="2.2" fill={activeAmulet.accent} />
+                      <circle cx="80" cy="142" r="2.2" fill={activeAmulet.accent} />
+                    </svg>
+
+                    {/* 중앙 오행 인장 메달 + 기운을 품은 살아있는 한자(금속 그라데이션 SVG) */}
+                    <div
+                      className="relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-700 backdrop-blur-[2px]"
                       style={{
-                        color: activeAmulet.accent,
-                        fontFamily: "var(--font-serif)",
+                        border: `1.5px solid ${activeAmulet.accent}`,
+                        background: `radial-gradient(circle, ${activeAmulet.auraBg} 0%, rgba(9,9,11,0.58) 76%)`,
+                        boxShadow: `0 0 36px ${activeAmulet.auraBg}, inset 0 0 24px ${activeAmulet.auraBg}`,
                       }}
                     >
-                      {activeAmulet.hanja}
-                    </span>
+                      <OhaengGlyph
+                        element={activeAmulet.id}
+                        accent={activeAmulet.accent}
+                        accentSoft={activeAmulet.accentSoft}
+                        className="w-[78px] h-[78px]"
+                      />
+                    </div>
                   </div>
+
                   <div
-                    className="mt-3 text-[11px] font-medium tracking-[0.12em] transition-colors duration-500"
+                    className="mt-2 text-[11px] font-semibold tracking-[0.14em] transition-colors duration-500"
                     style={{ color: activeAmulet.accent }}
                   >
                     {activeAmulet.keyword}
                   </div>
                 </div>
 
-                {/* 하단 다짐 문구 */}
-                <div className="text-center">
-                  <p className="text-[10.5px] leading-[1.55] text-white/80 mb-2 break-keep">
+                {/* 하단 다짐 문구 & 실링 태그 */}
+                <div className="relative z-10 text-center">
+                  <p className="text-[11px] leading-[1.55] text-white/90 mb-2 break-keep">
                     “{activeAmulet.affirmation}”
                   </p>
-                  <div className="font-data text-[8.5px] tracking-[0.22em] text-white/40 uppercase">
-                    GYEOL · {activeAmulet.id}
+                  <div
+                    className="font-data text-[8.5px] tracking-[0.22em] uppercase"
+                    style={{ color: `${activeAmulet.accent}B3` }}
+                  >
+                    GYEOL · {activeAmulet.sealTag}
                   </div>
                 </div>
+              </div>
+
+              {/* 현재 선택된 오행 기운 안내 캡션 */}
+              <div
+                className="mt-3 px-3.5 py-1.5 rounded-full border text-[11px] font-medium flex items-center gap-2 transition-colors duration-500"
+                style={{
+                  borderColor: activeAmulet.ring,
+                  backgroundColor: `${activeAmulet.auraBg}`,
+                  color: activeAmulet.accent,
+                }}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full animate-pulse"
+                  style={{ backgroundColor: activeAmulet.accent }}
+                />
+                {activeAmulet.energyName}
               </div>
             </div>
 
@@ -516,22 +684,26 @@ export default function GyeolMobileLandingPage() {
                     key={style.id}
                     type="button"
                     onClick={() => setActiveAmuletId(style.id)}
-                    className={`py-2 px-1 rounded-xl border text-center transition-all ${
-                      isSelected
-                        ? "bg-white/[0.08] border-[#C8A97E] text-[#F4F0E8]"
-                        : "bg-white/[0.02] border-white/[0.08] text-[#9A9488] hover:border-white/20"
-                    }`}
+                    className="py-2.5 px-1 rounded-xl border text-center transition-all"
+                    style={{
+                      borderColor: isSelected ? style.accent : "rgba(255,255,255,0.09)",
+                      backgroundColor: isSelected ? style.auraBg : "rgba(255,255,255,0.02)",
+                      boxShadow: isSelected ? `0 0 18px ${style.auraBg}` : "none",
+                    }}
                   >
                     <div
-                      className="text-[15px] leading-none mb-1"
+                      className="text-[16px] leading-none mb-1"
                       style={{
                         fontFamily: "var(--font-serif)",
-                        color: isSelected ? style.accent : undefined,
+                        color: isSelected ? style.accent : "#B8B2A7",
                       }}
                     >
                       {style.hanja}
                     </div>
-                    <div className="text-[9.5px] tracking-tight truncate">
+                    <div
+                      className="text-[10px] tracking-tight truncate font-medium"
+                      style={{ color: isSelected ? "#F4F0E8" : "#9A9488" }}
+                    >
                       {style.label.split(" · ")[0]}
                     </div>
                   </button>

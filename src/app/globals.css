@@ -17,3 +17,247 @@ body {
 .font-data {
   font-family: var(--font-ibm-plex), "SUIT Variable", "SUIT", sans-serif;
 }
+
+/* GYEOL | 결 — 디지털 결 부적 (기운 유입 애니메이션) */
+@keyframes gyeol-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gyeol-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gyeol-energy-inward {
+  0% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+}
+
+@keyframes gyeol-aura-breathe {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.78;
+  }
+}
+
+@keyframes gyeol-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.45;
+  }
+  42% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gyeol-mote-rise {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(0, -48px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes gyeol-glyph-glow {
+  0%, 100% {
+    text-shadow: 0 0 18px var(--amulet-glow, rgba(200, 169, 126, 0.45));
+  }
+  50% {
+    text-shadow: 0 0 32px var(--amulet-glow, rgba(200, 169, 126, 0.85)), 0 0 8px rgba(255, 255, 255, 0.45);
+  }
+}
+
+.gyeol-orbit-cw {
+  animation: gyeol-orbit-cw 24s linear infinite;
+}
+
+.gyeol-orbit-ccw {
+  animation: gyeol-orbit-ccw 34s linear infinite;
+}
+
+.gyeol-energy-ring {
+  animation: gyeol-energy-inward 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.gyeol-energy-ring-delay {
+  animation: gyeol-energy-inward 4.6s cubic-bezier(0.22, 1, 0.36, 1) 2.3s infinite;
+}
+
+.gyeol-aura-breathe {
+  animation: gyeol-aura-breathe 5.2s ease-in-out infinite;
+}
+
+.gyeol-shimmer-sweep {
+  animation: gyeol-shimmer-sweep 6.8s ease-in-out infinite;
+}
+
+.gyeol-mote {
+  animation: gyeol-mote-rise 5.4s ease-in-out infinite;
+}
+
+.gyeol-glyph-glow {
+  animation: gyeol-glyph-glow 4.2s ease-in-out infinite;
+}
+
+/* 우주 기운 유입(외곽에서 중앙 한자로 빨려드는 별빛 흐름) */
+@keyframes gyeol-cosmic-stream {
+  0% {
+    transform: rotate(var(--stream-angle, 0deg)) translateX(96px) scaleX(1.35);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: rotate(var(--stream-angle, 0deg)) translateX(18px) scaleX(0.28);
+    opacity: 0;
+  }
+}
+
+@keyframes gyeol-star-twinkle {
+  0%, 100% {
+    opacity: 0.18;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes gyeol-nebula-drift {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.18) rotate(12deg);
+    opacity: 0.78;
+  }
+}
+
+@keyframes gyeol-hanja-energy {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 12px var(--amulet-glow, rgba(226, 194, 141, 0.55)));
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 26px var(--amulet-glow, rgba(226, 194, 141, 0.95))) drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+  }
+}
+
+.gyeol-cosmic-stream {
+  animation: gyeol-cosmic-stream 3.6s cubic-bezier(0.32, 0.02, 0.65, 1) infinite;
+}
+
+.gyeol-star {
+  animation: gyeol-star-twinkle 4.2s ease-in-out infinite;
+}
+
+.gyeol-nebula {
+  animation: gyeol-nebula-drift 11s ease-in-out infinite;
+}
+
+.gyeol-hanja-alive {
+  animation: gyeol-hanja-energy 3.8s ease-in-out infinite;
+}
+
+/* 오행별 형상화 한자 고유 모션 */
+@keyframes gyeol-emblem-earth {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.5px) scale(1.03); }
+}
+
+@keyframes gyeol-emblem-metal {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(230,238,247,0.45)); }
+  45% { filter: drop-shadow(0 0 22px rgba(255,255,255,0.92)) drop-shadow(0 0 8px rgba(186,200,218,0.8)); }
+}
+
+@keyframes gyeol-emblem-water {
+  0%, 100% { transform: translateY(0) skewX(0deg); }
+  33% { transform: translateY(-2px) skewX(1.6deg); }
+  66% { transform: translateY(1.5px) skewX(-1.4deg); }
+}
+
+@keyframes gyeol-emblem-fire {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  35% { transform: scaleY(1.06) translateY(-2.5px); }
+  70% { transform: scaleY(0.98) translateY(-0.5px); }
+}
+
+@keyframes gyeol-emblem-wood {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(1.6deg) scale(1.035); }
+}
+
+.gyeol-emblem-earth { animation: gyeol-emblem-earth 4.4s ease-in-out infinite; transform-origin: center; }
+.gyeol-emblem-metal { animation: gyeol-emblem-metal 3.4s ease-in-out infinite; transform-origin: center; }
+.gyeol-emblem-water { animation: gyeol-emblem-water 4.8s ease-in-out infinite; transform-origin: center; }
+.gyeol-emblem-fire { animation: gyeol-emblem-fire 2.8s ease-in-out infinite; transform-origin: 50% 80%; }
+.gyeol-emblem-wood { animation: gyeol-emblem-wood 5s ease-in-out infinite; transform-origin: 50% 86%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gyeol-orbit-cw,
+  .gyeol-orbit-ccw,
+  .gyeol-energy-ring,
+  .gyeol-energy-ring-delay,
+  .gyeol-aura-breathe,
+  .gyeol-shimmer-sweep,
+  .gyeol-mote,
+  .gyeol-glyph-glow,
+  .gyeol-cosmic-stream,
+  .gyeol-star,
+  .gyeol-nebula,
+  .gyeol-hanja-alive,
+  .gyeol-emblem-earth,
+  .gyeol-emblem-metal,
+  .gyeol-emblem-water,
+  .gyeol-emblem-fire,
+  .gyeol-emblem-wood {
+    animation: none;
+  }
+}
+

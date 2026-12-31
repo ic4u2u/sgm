@@ -184,10 +184,15 @@ export interface OhaengAmuletStyle {
   hanja: string;
   label: string;
   keyword: string;
+  energyName: string;
+  sealTag: string;
   affirmation: string;
   bgGradient: string;
+  canvasBg: string;
   accent: string;
+  accentSoft: string;
   ring: string;
+  auraBg: string;
 }
 
 export const OHAENG_AMULET_STYLES: OhaengAmuletStyle[] = [
@@ -196,50 +201,80 @@ export const OHAENG_AMULET_STYLES: OhaengAmuletStyle[] = [
     hanja: "土",
     label: "토 · 중심",
     keyword: "안정 · 자산 · 균형",
-    affirmation: "흔들리지 않는 나의 중심이 기회를 모은다.",
-    bgGradient: "from-[#17130E] via-[#0B0B0D] to-[#1A1510]",
-    accent: "#C8A97E",
-    ring: "rgba(200, 169, 126, 0.45)",
+    energyName: "황금의 기운이 중심으로 모입니다",
+    sealTag: "CENTER · WEALTH",
+    affirmation: "흔들리지 않는 나의 중심이 귀한 기회를 모은다.",
+    bgGradient: "from-[#22170D] via-[#0E0A07] to-[#2B1D0F]",
+    canvasBg:
+      "radial-gradient(circle at 50% 44%, rgba(223,188,133,0.28) 0%, rgba(168,125,68,0.12) 34%, rgba(14,10,7,0.96) 72%), linear-gradient(180deg, #21160B 0%, #0B0806 52%, #26190C 100%)",
+    accent: "#E2C28D",
+    accentSoft: "#C8A97E",
+    ring: "rgba(226, 194, 141, 0.55)",
+    auraBg: "rgba(218, 178, 112, 0.34)",
   },
   {
     id: "metal",
     hanja: "金",
     label: "금 · 결단",
     keyword: "재물 · 커리어 · 선명함",
-    affirmation: "불필요한 것을 덜어낼수록 본질이 빛난다.",
-    bgGradient: "from-[#14171C] via-[#0A0C0F] to-[#1B1F26]",
-    accent: "#D6DCE4",
-    ring: "rgba(214, 220, 228, 0.45)",
+    energyName: "맑은 백금의 기운이 선명히 스며듭니다",
+    sealTag: "CLARITY · FORTUNE",
+    affirmation: "불필요한 것을 덜어낼수록 본질과 재물이 빛난다.",
+    bgGradient: "from-[#1A202A] via-[#0B0E14] to-[#242C39]",
+    canvasBg:
+      "radial-gradient(circle at 50% 44%, rgba(226,234,244,0.28) 0%, rgba(154,174,199,0.13) 34%, rgba(10,13,18,0.97) 72%), linear-gradient(180deg, #171E28 0%, #080A0F 52%, #1E2734 100%)",
+    accent: "#E6EEF7",
+    accentSoft: "#BAC8DA",
+    ring: "rgba(230, 238, 247, 0.55)",
+    auraBg: "rgba(205, 220, 238, 0.32)",
   },
   {
     id: "water",
     hanja: "水",
     label: "수 · 지혜",
     keyword: "소통 · 통찰 · 귀인",
-    affirmation: "깊이 흐르는 생각은 반드시 제 길을 찾는다.",
-    bgGradient: "from-[#0C1524] via-[#080B12] to-[#101C30]",
-    accent: "#9AB4D6",
-    ring: "rgba(154, 180, 214, 0.45)",
+    energyName: "깊은 청수의 기운이 유연하게 흐릅니다",
+    sealTag: "FLOW · BENEFACTOR",
+    affirmation: "깊이 흐르는 나의 지혜가 귀인과 제 길을 부른다.",
+    bgGradient: "from-[#0D2140] via-[#070E1B] to-[#132C52]",
+    canvasBg:
+      "radial-gradient(circle at 50% 44%, rgba(132,193,245,0.3) 0%, rgba(58,118,184,0.16) 36%, rgba(6,13,26,0.97) 74%), linear-gradient(180deg, #0D203D 0%, #060B16 52%, #112A4F 100%)",
+    accent: "#9DD0F8",
+    accentSoft: "#6EAEE6",
+    ring: "rgba(157, 208, 248, 0.58)",
+    auraBg: "rgba(105, 174, 238, 0.34)",
   },
   {
     id: "fire",
     hanja: "火",
     label: "화 · 매력",
     keyword: "도화 · 존재감 · 브랜딩",
-    affirmation: "내 고유한 온도가 사람을 끌어당긴다.",
-    bgGradient: "from-[#211014] via-[#0D090A] to-[#261318]",
-    accent: "#D9A49A",
-    ring: "rgba(217, 164, 154, 0.45)",
+    energyName: "따뜻한 홍금의 기운이 환하게 피어오릅니다",
+    sealTag: "RADIANCE · AURA",
+    affirmation: "내 고유한 온도가 사람과 빛나는 기회를 당긴다.",
+    bgGradient: "from-[#351118] via-[#12070A] to-[#40151C]",
+    canvasBg:
+      "radial-gradient(circle at 50% 44%, rgba(242,155,130,0.32) 0%, rgba(196,86,78,0.16) 36%, rgba(18,7,10,0.97) 74%), linear-gradient(180deg, #331017 0%, #100608 52%, #3D141B 100%)",
+    accent: "#F4B09A",
+    accentSoft: "#E08974",
+    ring: "rgba(244, 176, 154, 0.58)",
+    auraBg: "rgba(232, 128, 106, 0.36)",
   },
   {
     id: "wood",
     hanja: "木",
     label: "목 · 성장",
     keyword: "시작 · 실행 · 확장",
-    affirmation: "오늘 심은 결심이 다음 계절의 숲이 된다.",
-    bgGradient: "from-[#0E1B16] via-[#080C0A] to-[#11221B]",
-    accent: "#9BC4AE",
-    ring: "rgba(155, 196, 174, 0.45)",
+    energyName: "싱그러운 청옥의 생기가 위로 뻗어오릅니다",
+    sealTag: "GROWTH · VITALITY",
+    affirmation: "오늘 심은 결심이 다음 계절의 울창한 숲이 된다.",
+    bgGradient: "from-[#0D2B21] via-[#07120E] to-[#12362A]",
+    canvasBg:
+      "radial-gradient(circle at 50% 44%, rgba(126,214,176,0.3) 0%, rgba(56,142,108,0.15) 36%, rgba(6,16,12,0.97) 74%), linear-gradient(180deg, #0D2920 0%, #06100C 52%, #113428 100%)",
+    accent: "#90DFBC",
+    accentSoft: "#63BE98",
+    ring: "rgba(144, 223, 188, 0.58)",
+    auraBg: "rgba(102, 200, 158, 0.34)",
   },
 ];
 
