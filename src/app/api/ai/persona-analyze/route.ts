@@ -12,6 +12,7 @@ import {
 } from "@/lib/face-mbti-engine";
 import { anonymizeForCloudAI } from "@/lib/atelier-config";
 import { GWANSANG_EXPERT_PROMPT_BLOCK } from "@/lib/gwansang-knowledge";
+import { TRIPLE_SYNTHESIS_PROMPT_BLOCK } from "@/lib/saju-mbti-knowledge";
 
 export async function POST(req: NextRequest) {
   try {
@@ -97,7 +98,9 @@ export async function POST(req: NextRequest) {
 ### III. 관계·파트너십 조화 전략
 ### IV. 의사결정 타이밍 및 개운 리추얼
 
-${GWANSANG_EXPERT_PROMPT_BLOCK}`
+${GWANSANG_EXPERT_PROMPT_BLOCK}
+
+${TRIPLE_SYNTHESIS_PROMPT_BLOCK}`
         : `당신은 2030 세대에게 폭발적인 인기를 끌고 있는 대한민국 최고의 '사주 × 관상 × MBTI 하이브리드 분석가'입니다.
 다음 데이터를 바탕으로 내담자(${privacyMode && anonymized ? anonymized.clientToken : `${analysis.profile.name}님`})만을 위한 소름 돋고 트렌디한 4가지 심층 브리핑을 마크다운 형식으로 작성하세요.
 
@@ -115,7 +118,9 @@ ${GWANSANG_EXPERT_PROMPT_BLOCK}`
 ### 3. 💘 2030 연애·플러팅 필승 전략 & 나에게 꽂히는 이성 타입
 ### 4. 💰 3년 내 터질 재물·커리어 대운 타이밍 & 개운 루틴
 
-${GWANSANG_EXPERT_PROMPT_BLOCK}`;
+${GWANSANG_EXPERT_PROMPT_BLOCK}
+
+${TRIPLE_SYNTHESIS_PROMPT_BLOCK}`;
 
     if (resolvedKey) {
       try {

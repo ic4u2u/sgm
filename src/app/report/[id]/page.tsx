@@ -416,7 +416,11 @@ export default function ReportViewerPage() {
               <span className="text-stone-400 block mb-1">생년월일시 기준</span>
               <strong className="font-data text-sm text-white">
                 {report.birthDate} ({report.birthTime || "시간 미상"}) ·{" "}
-                {report.calendar === "solar" ? "양력" : "음력"}
+                {report.calendar === "solar"
+                  ? "양력"
+                  : report.calendar === "lunar"
+                  ? "음력"
+                  : "윤달"}
               </strong>
             </div>
             <div className="bg-white/[0.04] rounded-2xl p-4 border border-white/10">

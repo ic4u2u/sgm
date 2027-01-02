@@ -484,9 +484,9 @@ export default function GyeolMobileLandingPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-2">
                   <div className="flex rounded-xl p-1 bg-[#09090B] border border-white/10">
-                    {(["solar", "lunar"] as const).map((cal) => (
+                    {(["solar", "lunar", "leap"] as const).map((cal) => (
                       <button
                         key={cal}
                         type="button"
@@ -497,7 +497,7 @@ export default function GyeolMobileLandingPage() {
                             : "text-[#A8A296]"
                         }`}
                       >
-                        {cal === "solar" ? "양력" : "음력"}
+                        {cal === "solar" ? "양력" : cal === "lunar" ? "음력" : "윤달"}
                       </button>
                     ))}
                   </div>
@@ -517,6 +517,11 @@ export default function GyeolMobileLandingPage() {
                       </button>
                     ))}
                   </div>
+                  {calendar === "leap" && (
+                    <div className="text-[11px] text-[#E8CFA6] bg-[#C8A97E]/10 border border-[#C8A97E]/30 rounded-xl px-3 py-2 break-keep">
+                      윤달 출생으로 정확히 기록됩니다. 절기·진태양시 보정 만세력 엔진과 함께 정밀 계산됩니다.
+                    </div>
+                  )}
                 </div>
 
                 <button
