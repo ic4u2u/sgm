@@ -20,8 +20,10 @@ import {
   X,
 } from "lucide-react";
 import {
+  GYEOL_CONCERN_OPTIONS,
   GYEOL_DIGITAL_TIERS,
   GYEOL_FAQ_ITEMS,
+  GYEOL_IMPRESSION_OPTIONS,
   GYEOL_MATRIX_TABS,
   GYEOL_ORDER_BUMPS,
   OHAENG_AMULET_STYLES,
@@ -119,6 +121,12 @@ export default function GyeolMobileLandingPage() {
   const [audioProgress, setAudioProgress] = useState(18);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
+  // Warm 4-step 3-axis checkup states
+  const [tryStep, setTryStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [timeUnknown, setTimeUnknown] = useState(false);
+  const [impressionId, setImpressionId] = useState(GYEOL_IMPRESSION_OPTIONS[0].id);
+  const [concernId, setConcernId] = useState(GYEOL_CONCERN_OPTIONS[0].id);
+
   // Pricing calculator states
   const [selectedTierId, setSelectedTierId] = useState<GyeolTierId>("signature");
   const [selectedBumps, setSelectedBumps] = useState<string[]>(["amulet-pack"]);
@@ -135,6 +143,36 @@ export default function GyeolMobileLandingPage() {
   const [concern, setConcern] = useState("");
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const selectedImpression = useMemo(
+    () =>
+      GYEOL_IMPRESSION_OPTIONS.find((o) => o.id === impressionId) ||
+      GYEOL_IMPRESSION_OPTIONS[0],
+    [impressionId]
+  );
+
+  const selectedConcern = useMemo(
+    () =>
+      GYEOL_CONCERN_OPTIONS.find((o) => o.id === concernId) ||
+      GYEOL_CONCERN_OPTIONS[0],
+    [concernId]
+  );
+
+  const recommendedElement = useMemo(() => {
+    const month = Number((birthDate.split("-")[1] || "4").trim()) || 4;
+    const bySeason =
+      month >= 3 && month <= 5
+        ? "water"
+        : month >= 6 && month <= 8
+        ? "metal"
+        : month >= 9 && month <= 11
+        ? "wood"
+        : "fire";
+    const id = selectedConcern.elementHint || bySeason;
+    return (
+      OHAENG_AMULET_STYLES.find((a) => a.id === id) || OHAENG_AMULET_STYLES[0]
+    );
+  }, [birthDate, selectedConcern]);
 
   const activeMatrix = useMemo(
     () => GYEOL_MATRIX_TABS.find((t) => t.id === activeMatrixId) || GYEOL_MATRIX_TABS[0],
@@ -321,21 +359,409 @@ export default function GyeolMobileLandingPage() {
 
             {/* 히어로 CTA */}
             <div className="w-full space-y-2.5">
-              <button
-                type="button"
-                onClick={openReservationModal}
+              <a
+                href="#gyeol-try"
                 className="w-full h-13 py-3.5 rounded-2xl bg-[#C8A97E] text-[#09090B] font-semibold text-[14px] flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(200,169,126,0.25)] hover:bg-[#D8BC95] transition-all active:scale-[0.99]"
               >
-                내 결 예약하고 디지털 패키지 받기
+                30초 무료로 내 결 살펴보기
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
               <a
-                href="#gyeol-matrix"
+                href="#gyeol-pricing"
                 className="w-full py-3 rounded-2xl border border-white/[0.12] bg-white/[0.02] text-[#D8D2C6] text-[13px] font-medium flex items-center justify-center hover:bg-white/[0.05] transition-colors"
               >
-                결 매트릭스 보기
+                결 구성 · 가격 먼저 보기
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* SECTION 0 — 친근한 30초 무료 체험: 사주 → 관상(첫인상) → MBTI → 고민 */}
+        <section id="gyeol-try" className="px-5 py-9 border-t border-white/[0.06]">
+          <div className="flex items-end justify-between gap-2 mb-4">
+            <div>
+              <span className="font-data text-[10px] tracking-[0.2em] text-[#C8A97E] uppercase">
+                Start Gently · 30s Free
+              </span>
+              <h2
+                className="text-[21px] leading-[1.35] text-[#F4F0E8] mt-1"
+                style={{ fontFamily: "var(--font-serif)" }}
+              >
+                먼저, 내 결을 가볍게
+                <br />
+                들어봐 주세요
+              </h2>
+            </div>
+            <span className="font-data text-[11px] px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[#C8A97E] shrink-0">
+              {tryStep < 5 ? `${tryStep} / 4` : "완료 ✓"}
+            </span>
+          </div>
+
+          {/* 진행 바 */}
+          <div className="grid grid-cols-4 gap-1.5 mb-4">
+            {[1, 2, 3, 4].map((step) => (
+              <button
+                key={step}
+                type="button"
+                onClick={() => setTryStep(step as 1 | 2 | 3 | 4)}
+                aria-label={`${step}단계로 이동`}
+                className="h-1.5 rounded-full transition-all"
+                style={{
+                  backgroundColor:
+                    tryStep >= step ? "#C8A97E" : "rgba(255,255,255,0.12)",
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="rounded-3xl p-5 bg-gradient-to-b from-[#131317] to-[#0D0D10] border border-[#C8A97E]/25 shadow-lg">
+            {tryStep === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <div className="font-data text-[10.5px] text-[#C8A97E] mb-1">STEP 1 · 사주 (태어난 결)</div>
+                  <h3 className="text-[15.5px] font-semibold text-[#F4F0E8] break-keep">
+                    태어난 날의 기운부터 가볍게 알려주세요
+                  </h3>
+                  <p className="text-[12px] text-[#A8A296] mt-1">
+                    시간을 잘 모르셔도 괜찮아요. 나중에 편하게 수정할 수 있습니다.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] text-[#B8B2A7] mb-1">생년월일</label>
+                    <input
+                      type="date"
+                      value={birthDate}
+                      onChange={(e) => setBirthDate(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] [color-scheme:dark] focus:outline-none focus:border-[#C8A97E]"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[11px] text-[#B8B2A7]">출생 시각</label>
+                      <button
+                        type="button"
+                        onClick={() => setTimeUnknown((v) => !v)}
+                        className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                          timeUnknown
+                            ? "bg-[#C8A97E]/20 border-[#C8A97E]/60 text-[#E8CFA6]"
+                            : "border-white/15 text-[#9A9488]"
+                        }`}
+                      >
+                        {timeUnknown ? "모름 ✓" : "모름"}
+                      </button>
+                    </div>
+                    <input
+                      type="time"
+                      disabled={timeUnknown}
+                      value={birthTime}
+                      onChange={(e) => setBirthTime(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-[#09090B] border border-white/[0.12] text-[12.5px] text-[#F4F0E8] [color-scheme:dark] disabled:opacity-40 focus:outline-none focus:border-[#C8A97E]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex rounded-xl p-1 bg-[#09090B] border border-white/10">
+                    {(["solar", "lunar"] as const).map((cal) => (
+                      <button
+                        key={cal}
+                        type="button"
+                        onClick={() => setCalendar(cal)}
+                        className={`flex-1 py-2 rounded-lg text-[12px] font-medium transition-colors ${
+                          calendar === cal
+                            ? "bg-[#C8A97E] text-[#09090B] font-semibold"
+                            : "text-[#A8A296]"
+                        }`}
+                      >
+                        {cal === "solar" ? "양력" : "음력"}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex rounded-xl p-1 bg-[#09090B] border border-white/10">
+                    {(["female", "male"] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setGender(g)}
+                        className={`flex-1 py-2 rounded-lg text-[12px] font-medium transition-colors ${
+                          gender === g
+                            ? "bg-[#C8A97E] text-[#09090B] font-semibold"
+                            : "text-[#A8A296]"
+                        }`}
+                      >
+                        {g === "female" ? "여성" : "남성"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTryStep(2)}
+                  className="w-full py-3 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#D8BC95] transition-colors"
+                >
+                  다음: 내 첫인상 고르기
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {tryStep === 2 && (
+              <div className="space-y-4">
+                <div>
+                  <div className="font-data text-[10.5px] text-[#C8A97E] mb-1">STEP 2 · 관상 (드러난 결)</div>
+                  <h3 className="text-[15.5px] font-semibold text-[#F4F0E8] break-keep">
+                    처음 본 분들이 어떤 인상이라고 자주 말하나요?
+                  </h3>
+                  <p className="text-[12px] text-[#A8A296] mt-1">
+                    사진 올리기 부담스러우실 때, 분위기로 편하게 선택해 보세요.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {GYEOL_IMPRESSION_OPTIONS.map((opt) => {
+                    const active = opt.id === impressionId;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setImpressionId(opt.id)}
+                        className={`text-left p-3 rounded-2xl border transition-all ${
+                          active
+                            ? "bg-[#C8A97E]/12 border-[#C8A97E]"
+                            : "bg-white/[0.02] border-white/[0.09] hover:border-white/20"
+                        }`}
+                      >
+                        <div className="text-[12.5px] font-semibold text-[#F4F0E8]">{opt.label}</div>
+                        <div className="text-[10.5px] text-[#A8A296] mt-0.5 leading-snug">{opt.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTryStep(1)}
+                    className="px-4 py-3 rounded-2xl border border-white/15 text-[12.5px] text-[#D8D2C6]"
+                  >
+                    이전
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTryStep(3)}
+                    className="flex-1 py-3 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                  >
+                    다음: 내 MBTI 선택하기
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {tryStep === 3 && (
+              <div className="space-y-4">
+                <div>
+                  <div className="font-data text-[10.5px] text-[#C8A97E] mb-1">STEP 3 · MBTI (마음의 결)</div>
+                  <h3 className="text-[15.5px] font-semibold text-[#F4F0E8] break-keep">
+                    요즘 느끼는 나의 성향과 가장 가까운 것은?
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-4 gap-1.5">
+                  {MBTI_LIST.map((type) => {
+                    const active = mbti === type;
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setMbti(type)}
+                        className={`py-2.5 rounded-xl border text-[11.5px] font-data font-semibold transition-all ${
+                          type === "모름" ? "col-span-4" : ""
+                        } ${
+                          active
+                            ? "bg-[#C8A97E] text-[#09090B] border-[#C8A97E]"
+                            : "bg-white/[0.03] border-white/[0.09] text-[#CFC9BE] hover:border-white/25"
+                        }`}
+                      >
+                        {type === "모름" ? "잘 모르겠어요 (사주로 추정)" : type}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTryStep(2)}
+                    className="px-4 py-3 rounded-2xl border border-white/15 text-[12.5px] text-[#D8D2C6]"
+                  >
+                    이전
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTryStep(4)}
+                    className="flex-1 py-3 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                  >
+                    다음: 요즘 고민 고르기
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {tryStep === 4 && (
+              <div className="space-y-4">
+                <div>
+                  <div className="font-data text-[10.5px] text-[#C8A97E] mb-1">STEP 4 · 오늘의 결</div>
+                  <h3 className="text-[15.5px] font-semibold text-[#F4F0E8] break-keep">
+                    요즘 가장 마음이 쓰이는 주제를 하나 골라주세요
+                  </h3>
+                </div>
+
+                <div className="space-y-2">
+                  {GYEOL_CONCERN_OPTIONS.map((opt) => {
+                    const active = opt.id === concernId;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setConcernId(opt.id)}
+                        className={`w-full text-left px-4 py-3 rounded-2xl border flex items-center justify-between transition-all ${
+                          active
+                            ? "bg-[#C8A97E]/12 border-[#C8A97E]"
+                            : "bg-white/[0.02] border-white/[0.09] hover:border-white/20"
+                        }`}
+                      >
+                        <div>
+                          <div className="text-[13px] font-semibold text-[#F4F0E8]">{opt.label}</div>
+                          <div className="text-[11px] text-[#A8A296]">{opt.desc}</div>
+                        </div>
+                        <span
+                          className={`w-5 h-5 rounded-full border flex items-center justify-center text-[10px] ${
+                            active
+                              ? "bg-[#C8A97E] border-[#C8A97E] text-[#09090B]"
+                              : "border-white/25"
+                          }`}
+                        >
+                          {active && <Check className="w-3 h-3 stroke-[3]" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTryStep(3)}
+                    className="px-4 py-3 rounded-2xl border border-white/15 text-[12.5px] text-[#D8D2C6]"
+                  >
+                    이전
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveAmuletId(recommendedElement.id);
+                      setConcern(`${selectedConcern.label} (첫인상: ${selectedImpression.label})`);
+                      setTryStep(5);
+                    }}
+                    className="flex-1 py-3 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                  >
+                    내 결 미리보기 열기
+                    <Sparkles className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {tryStep === 5 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-data text-[10.5px] text-[#C8A97E] uppercase">
+                    My GYEOL Preview
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTryStep(1)}
+                    className="text-[11px] text-[#A8A296] underline underline-offset-4 hover:text-[#F4F0E8]"
+                  >
+                    다시 입력하기
+                  </button>
+                </div>
+
+                <div className="rounded-2xl p-4 bg-[#09090B] border border-white/10 flex items-center gap-4">
+                  <div
+                    className="w-20 h-20 rounded-full flex items-center justify-center shrink-0"
+                    style={{
+                      background: `radial-gradient(circle, ${recommendedElement.auraBg} 0%, rgba(9,9,11,0.7) 80%)`,
+                      border: `1.5px solid ${recommendedElement.accent}`,
+                    }}
+                  >
+                    <OhaengGlyph
+                      element={recommendedElement.id}
+                      accent={recommendedElement.accent}
+                      accentSoft={recommendedElement.accentSoft}
+                      className="w-14 h-14"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div
+                      className="text-[11px] font-semibold mb-1"
+                      style={{ color: recommendedElement.accent }}
+                    >
+                      지금 채워주면 좋은 기운 · {recommendedElement.label}
+                    </div>
+                    <p className="text-[12.5px] leading-[1.6] text-[#F4F0E8] break-keep">
+                      <strong>{selectedImpression.label}</strong> 인상 뒤에{" "}
+                      <strong>{mbti === "모름" ? "섬세한 본캐" : mbti}</strong>의 결이 흐르네요.{" "}
+                      <strong>{selectedConcern.label}</strong> 고민에는{" "}
+                      <strong style={{ color: recommendedElement.accent }}>
+                        {recommendedElement.keyword}
+                      </strong>{" "}
+                      리듬을 먼저 채우는 게 유리합니다.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTierId("screening");
+                      setSelectedBumps([]);
+                      openReservationModal();
+                    }}
+                    className="py-3 px-2 rounded-2xl border border-white/15 bg-white/[0.03] text-center hover:border-[#C8A97E]/60 transition-colors"
+                  >
+                    <div className="text-[11px] text-[#B8B2A7]">가볍게 시작</div>
+                    <div className="font-data text-[13.5px] font-semibold text-[#F4F0E8] mt-0.5">
+                      ₩19,000 라이트 진단
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTierId("signature");
+                      setSelectedBumps(["amulet-pack"]);
+                      openReservationModal();
+                    }}
+                    className="py-3 px-2 rounded-2xl bg-[#C8A97E] text-[#09090B] text-center hover:bg-[#D8BC95] transition-colors"
+                  >
+                    <div className="text-[11px] font-medium opacity-80">가장 많이 선택</div>
+                    <div className="font-data text-[13.5px] font-bold mt-0.5">
+                      ₩79,000 시그니처
+                    </div>
+                  </button>
+                </div>
+
+                <p className="text-[11px] text-center text-[#9A9488]">
+                  방금 입력하신 생년월일·인상·MBTI가 아래 부적과 신청서에 자동으로 이어집니다.
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
@@ -349,7 +775,7 @@ export default function GyeolMobileLandingPage() {
               className="text-[22px] leading-[1.35] text-[#F4F0E8] mt-1.5"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              왜 사람들은 흔쾌히
+              왜 사람들은 부담 없이
               <br />
               ‘결’을 선택할까요?
             </h2>

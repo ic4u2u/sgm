@@ -26,39 +26,39 @@ export const GYEOL_DIGITAL_TIERS: GyeolDigitalTier[] = [
     id: "amulet",
     code: "ENTRY",
     name: "디지털 결 부적",
-    subtitle: "용신 맞춤형 스마트폰 잠금화면 · 워치 페이스",
-    price: 15000,
+    subtitle: "커피 한 잔 가격의 용신 맞춤 잠금화면 · 워치 페이스",
+    price: 5900,
     billing: "1회 · 즉시 전달",
     turnaround: "자동 생성",
     includes: [
       "9:16 고화질 잠금화면 & 홈 배경 2종",
-      "내 용신(부족 오행) 컬러 · 키워드 3줄 처방",
-      "인스타그램 스토리 공유용 미니 카드",
+      "내 부족 오행(용신) 컬러 · 3줄 처방",
+      "SNS 스토리 공유용 미니 카드",
     ],
   },
   {
     id: "screening",
-    code: "TIER 00",
-    name: "Private Screening",
-    subtitle: "3축 정합성 프리뷰 + 1분 음성 요약",
-    price: 49000,
+    code: "LIGHT",
+    name: "라이트 3축 진단",
+    subtitle: "사주 × 관상 × MBTI 핵심 요약 + 1분 음성",
+    price: 19000,
     billing: "1회 · 상위 결제 시 전액 차감",
     turnaround: "24시간 이내",
     includes: [
       "사주 본캐 vs MBTI 부캐 정합성 점수",
-      "관상 인상 핵심 요약 & 보완 컬러 처방",
+      "관상 첫인상 핵심 요약 & 보완 컬러",
       "1분 음성 요약 + 디지털 결 부적 1종",
     ],
   },
   {
     id: "signature",
-    code: "TIER 01",
-    name: "Signature Dossier",
-    subtitle: "100p급 웹북 · 인쇄 PDF · 5분 풀 음성 브리핑",
-    price: 290000,
+    code: "SIGNATURE",
+    name: "시그니처 결 리포트",
+    subtitle: "심층 웹북 · A4 인쇄 PDF · 5분 풀 음성 브리핑",
+    price: 79000,
     billing: "1회 · 마스터 최종 감수",
-    turnaround: "영업일 2~3일",
-    badge: "BEST · 주력",
+    turnaround: "영업일 1~2일",
+    badge: "BEST · 가장 많이 선택",
     highlight: true,
     includes: [
       "사주 × 관상 × MBTI 교차 전략 웹북 (/report)",
@@ -69,33 +69,33 @@ export const GYEOL_DIGITAL_TIERS: GyeolDigitalTier[] = [
   },
   {
     id: "executive",
-    code: "TIER 02",
-    name: "Executive & Couple",
-    subtitle: "3중 궁합 + 1:1 온라인/음성 세션 40분",
-    price: 690000,
+    code: "PREMIUM",
+    name: "프리미엄 궁합 & 세션",
+    subtitle: "3중 궁합 + 1:1 온라인/음성 상담 30분",
+    price: 159000,
     billing: "1회 · 비대면 프라이빗",
-    turnaround: "영업일 3~5일",
+    turnaround: "영업일 2~3일",
     includes: [
-      "Signature Dossier 전체 구성 포함",
+      "시그니처 결 리포트 전체 구성 포함",
       "사주(40%) × 관상(30%) × MBTI(30%) 3중 궁합",
-      "1:1 온라인·음성 전략 세션 40분 (택배 없음)",
-      "세션 핵심 요약 + 실행 체크리스트",
+      "1:1 온라인·음성 맞춤 상담 30분",
+      "상담 핵심 요약 + 실행 체크리스트",
     ],
   },
   {
     id: "concierge",
-    code: "TIER 03",
-    name: "Monthly Concierge",
+    code: "MEMBERSHIP",
+    name: "월간 결 컨시어지",
     subtitle: "매월 1일 음성 · 카톡 3줄 · 새 디지털 부적",
-    price: 190000,
+    price: 39000,
     billing: "월 구독 · 언제든 해지",
     turnaround: "매월 1일 자동 발송",
-    badge: "MEMBERSHIP",
+    badge: "구독 인기",
     includes: [
-      "AKAR 고객 전용 장기 기억 룸 (이력 누적)",
+      "고객 전용 장기 기억 룸 (지난 고민 누적)",
       "매월 초 3분 음성 브리핑 + 카톡 핵심 3줄",
       "이달의 기운을 담은 새 디지털 결 부적",
-      "중요 미팅·계약·약속 전 Q&A 4회",
+      "중요 약속·미팅 전 Q&A 월 2회",
     ],
   },
 ];
@@ -112,22 +112,22 @@ export const GYEOL_ORDER_BUMPS: GyeolOrderBump[] = [
   {
     id: "amulet-pack",
     title: "디지털 결 부적 풀팩",
-    desc: "잠금화면 + 애플워치 + 태블릿/PC 배경화면",
-    price: 15000,
+    desc: "잠금화면 + 워치 + 태블릿/PC 배경화면",
+    price: 5900,
     tag: "즉시 다운로드",
   },
   {
     id: "voice-5m",
     title: "5분 맞춤형 음성 브리핑",
-    desc: "글 대신 이어폰으로 듣는 나만의 1:1 오디오",
-    price: 19000,
+    desc: "글 대신 이어폰으로 듣는 나만의 오디오",
+    price: 9900,
     tag: "인기 옵션",
   },
   {
     id: "mini-match",
     title: "상대방 1인 3축 미니 궁합",
-    desc: "연인 · 배우자 · 동업자와의 호흡/갈등 포인트",
-    price: 29000,
+    desc: "연인 · 배우자 · 동업자와의 호흡 포인트",
+    price: 14900,
     tag: "커플·동업",
   },
 ];
@@ -292,7 +292,31 @@ export const GYEOL_FAQ_ITEMS = [
     a: "사주만 단편적으로 보지 않고 타고난 결(사주), 드러난 결(관상), 마음의 결(MBTI) 3가지를 동시에 교차 분석합니다. 또한 긴 글만 주지 않고 5분 맞춤형 음성 브리핑과 디지털 결 부적까지 한 번에 제공합니다.",
   },
   {
-    q: "₩49,000 Private Screening을 먼저 해봐도 되나요?",
-    a: "물론입니다. 먼저 가볍게 경험하신 뒤 Signature Dossier(₩290,000) 이상으로 업그레이드하시면 앞서 결제하신 ₩49,000을 전액 차감해 드립니다.",
+    q: "₩19,000 라이트 3축 진단을 먼저 해봐도 되나요?",
+    a: "물론입니다. 먼저 부담 없이 경험하신 뒤 시그니처 결 리포트(₩79,000) 이상으로 업그레이드하시면 앞서 결제하신 ₩19,000을 전액 차감해 드립니다.",
   },
+];
+
+export interface GyeolChipOption {
+  id: string;
+  label: string;
+  desc: string;
+  elementHint: OhaengAmuletStyle["id"];
+}
+
+export const GYEOL_IMPRESSION_OPTIONS: GyeolChipOption[] = [
+  { id: "calm", label: "차분하고 단정한", desc: "신중하고 믿음직한 분위기", elementHint: "earth" },
+  { id: "warm", label: "부드럽고 다정한", desc: "편안하게 말을 걸게 되는 인상", elementHint: "wood" },
+  { id: "sharp", label: "또렷하고 신뢰감 있는", desc: "일 잘할 것 같은 선명한 인상", elementHint: "metal" },
+  { id: "deep", label: "신비롭고 깊이 있는", desc: "생각이 깊고 매력적인 분위기", elementHint: "water" },
+  { id: "bright", label: "밝고 에너지 넘치는", desc: "주변을 환하게 만드는 인상", elementHint: "fire" },
+  { id: "chic", label: "깔끔하고 세련된", desc: "도회적이고 감각적인 분위기", elementHint: "metal" },
+];
+
+export const GYEOL_CONCERN_OPTIONS: GyeolChipOption[] = [
+  { id: "career", label: "이직 · 커리어", desc: "움직일 시기와 강점 찾기", elementHint: "metal" },
+  { id: "love", label: "연애 · 결혼", desc: "잘 맞는 인연과 대화법", elementHint: "fire" },
+  { id: "wealth", label: "재물 · 투자", desc: "돈이 모이는 흐름과 습관", elementHint: "earth" },
+  { id: "relation", label: "인간관계", desc: "나를 지키는 거리와 귀인", elementHint: "water" },
+  { id: "self", label: "나 자신 찾기", desc: "번아웃 해소와 본캐 회복", elementHint: "wood" },
 ];
