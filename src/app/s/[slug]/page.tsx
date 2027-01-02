@@ -332,12 +332,16 @@ export default function GyeolMobileLandingPage() {
             </div>
 
             <h1
-              className="text-[29px] leading-[1.32] tracking-[-0.02em] font-medium text-[#F4F0E8] mb-4"
+              className="text-[26px] leading-[1.42] tracking-[-0.02em] font-medium text-[#F4F0E8] mb-4 break-keep"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               사주, 관상, MBTI.
               <br />
-              <span className="text-[#C8A97E]">따로 보지 마세요.</span>
+              <span className="text-[#C8A97E]">
+                세 가지가 만날 때,
+                <br />
+                비로소 보이는 나.
+              </span>
             </h1>
 
             <p className="text-[13.5px] leading-[1.7] text-[#B8B2A7] max-w-[330px] mb-7">
