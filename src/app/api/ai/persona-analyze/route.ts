@@ -11,6 +11,7 @@ import {
   runPersonaTripleAnalysis,
 } from "@/lib/face-mbti-engine";
 import { anonymizeForCloudAI } from "@/lib/atelier-config";
+import { GWANSANG_EXPERT_PROMPT_BLOCK } from "@/lib/gwansang-knowledge";
 
 export async function POST(req: NextRequest) {
   try {
@@ -94,7 +95,9 @@ export async function POST(req: NextRequest) {
 ### I. 본캐(사주 ${anonymized.innateMbti}) × 부캐(현실 ${anonymized.actualMbti}) 정합성 진단
 ### II. 관상 아우라(${anonymized.animalType}) 및 퍼스널 이미지 디렉션
 ### III. 관계·파트너십 조화 전략
-### IV. 의사결정 타이밍 및 개운 리추얼`
+### IV. 의사결정 타이밍 및 개운 리추얼
+
+${GWANSANG_EXPERT_PROMPT_BLOCK}`
         : `당신은 2030 세대에게 폭발적인 인기를 끌고 있는 대한민국 최고의 '사주 × 관상 × MBTI 하이브리드 분석가'입니다.
 다음 데이터를 바탕으로 내담자(${privacyMode && anonymized ? anonymized.clientToken : `${analysis.profile.name}님`})만을 위한 소름 돋고 트렌디한 4가지 심층 브리핑을 마크다운 형식으로 작성하세요.
 
@@ -110,7 +113,9 @@ export async function POST(req: NextRequest) {
 ### 1. 🔥 본캐(사주 ${analysis.innateMbti.type}) vs 부캐(현실 ${analysis.mbtiGap.actualMbti}) 팩폭 해부
 ### 2. 🦊 관상(${analysis.faceReading.animalType})과 사주 원국이 만드는 치명적 시너지
 ### 3. 💘 2030 연애·플러팅 필승 전략 & 나에게 꽂히는 이성 타입
-### 4. 💰 3년 내 터질 재물·커리어 대운 타이밍 & 개운 루틴`;
+### 4. 💰 3년 내 터질 재물·커리어 대운 타이밍 & 개운 루틴
+
+${GWANSANG_EXPERT_PROMPT_BLOCK}`;
 
     if (resolvedKey) {
       try {
@@ -127,7 +132,7 @@ export async function POST(req: NextRequest) {
             },
           });
           contents.push(
-            `${systemPrompt}\n\n첨부된 얼굴 사진의 인상(눈매의 생기, 콧대와 코끝의 재물복, 입꼬리의 화기, 전체적인 분위기)을 관상학적으로 함께 읽어내어 칭찬과 개운 조언을 자연스럽게 녹여주세요.`
+            `${systemPrompt}\n\n첨부된 얼굴 사진을 《마의상법》 삼정 비율(상·중·하정), 《신상전편》 오관(눈 감찰관·코 심변관·입 출납관), 《빙감》의 생기·기색, 그리고 현대 첫인상 심리학(신뢰도·유능성·미세 표정) 기준으로 세밀하게 읽어내어, 근거 있는 해석과 당장 실천 가능한 이미지·개운 조언을 제시하세요. 단정적 미신이나 공포 표현은 절대 사용하지 마세요.`
           );
         } else {
           contents.push(systemPrompt);
