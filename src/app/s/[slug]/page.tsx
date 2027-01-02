@@ -124,13 +124,38 @@ export default function GyeolMobileLandingPage() {
   const [audioProgress, setAudioProgress] = useState(18);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  // Warm 4-step 3-axis checkup states
+  // Warm 4-step 3-axis checkup states + BetterMe DNA (age entry & benefit stacking)
+  const [ageGroup, setAgeGroup] = useState<"20대" | "30대" | "40대" | "50+">("30대");
+  const [desiredGoals, setDesiredGoals] = useState<string[]>([
+    "이직 · 커리어 타이밍",
+    "번아웃 해소 · 휴식 리듬",
+  ]);
   const [tryStep, setTryStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [impressionId, setImpressionId] = useState(GYEOL_IMPRESSION_OPTIONS[0].id);
   const [concernId, setConcernId] = useState(GYEOL_CONCERN_OPTIONS[0].id);
   const [facePhotoDataUrl, setFacePhotoDataUrl] = useState<string | null>(null);
   const [facePhotoName, setFacePhotoName] = useState<string>("");
+
+  const handleSelectAgeGroup = (
+    group: "20대" | "30대" | "40대" | "50+",
+    defaultYear: string
+  ) => {
+    setAgeGroup(group);
+    setBirthDate((prev) => {
+      const rest = prev.slice(4) || "-04-18";
+      return `${defaultYear}${rest}`;
+    });
+    setTryStep(1);
+    const el = document.getElementById("gyeol-try");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const toggleDesiredGoal = (goal: string) => {
+    setDesiredGoals((prev) =>
+      prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal]
+    );
+  };
 
   const handleFaceFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -362,48 +387,82 @@ export default function GyeolMobileLandingPage() {
               </span>
             </h1>
 
-            <p className="text-[13.5px] leading-[1.7] text-[#B8B2A7] max-w-[330px] mb-7">
-              타고난 결(사주), 드러난 결(관상), 마음의 결(MBTI)을
-              동시에 교차해 나만의 인생·커리어·관계 전략을 설계합니다.
+            <p className="text-[13.5px] leading-[1.7] text-[#B8B2A7] max-w-[330px] mb-6 break-keep">
+              타고난 결, 드러난 결, 마음의 결.
+              <br />
+              하나로 이어지면 내 삶의 방향이 선명해집니다.
             </p>
 
-            {/* 핵심 가치 배지 3종 */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-              {["100% 디지털", "택배·재고 없음", "Zero-Leak 보안"].map((badge) => (
-                <span
-                  key={badge}
-                  className="font-data text-[10.5px] px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] text-[#D8D2C6]"
-                >
-                  {badge}
-                </span>
-              ))}
+            {/* BetterMe DNA ①: ‘시작하기’ 버튼 없는 1탭 연령대 즉시 진입 카드 */}
+            <div className="w-full text-left mb-5">
+              <div className="text-[11px] font-medium text-[#C8A97E] text-center mb-2.5 tracking-wide">
+                연령대를 누르면 30초 무료 분석이 바로 시작됩니다
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: "20대", sub: "진로 · 연애 · 자아", year: "1999" },
+                  { label: "30대", sub: "이직 · 결혼 · 재물", year: "1992" },
+                  { label: "40대", sub: "전환점 · 리더십 · 자산", year: "1982" },
+                  { label: "50+", sub: "인생 2막 · 안정 · 관계", year: "1972" },
+                ].map((item) => {
+                  const selected = ageGroup === item.label;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() =>
+                        handleSelectAgeGroup(
+                          item.label as "20대" | "30대" | "40대" | "50+",
+                          item.year
+                        )
+                      }
+                      className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2 text-left transition-all active:scale-[0.98] ${
+                        selected
+                          ? "bg-[#C8A97E]/15 border-[#C8A97E] shadow-[0_6px_20px_rgba(200,169,126,0.18)]"
+                          : "bg-white/[0.04] border-white/[0.12] hover:border-[#C8A97E]/60"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[14.5px] font-bold text-[#F4F0E8] leading-tight">
+                          {item.label}
+                        </div>
+                        <div className="text-[10px] text-[#A8A296] mt-0.5 truncate">
+                          {item.sub}
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#C8A97E] shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* 히어로 CTA */}
-            <div className="w-full space-y-2.5">
-              <a
-                href="#gyeol-try"
-                className="w-full h-13 py-3.5 rounded-2xl bg-[#C8A97E] text-[#09090B] font-semibold text-[14px] flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(200,169,126,0.25)] hover:bg-[#D8BC95] transition-all active:scale-[0.99]"
-              >
-                30초 무료로 내 결 살펴보기
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
-                href="#gyeol-pricing"
-                className="w-full py-3 rounded-2xl border border-white/[0.12] bg-white/[0.02] text-[#D8D2C6] text-[13px] font-medium flex items-center justify-center hover:bg-white/[0.05] transition-colors"
-              >
-                결 구성 · 가격 먼저 보기
-              </a>
+            {/* BetterMe DNA ②: 지적 권위 근거 바 (Forbes/GQ 포지션) */}
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-[#9A9488] font-data border-t border-white/[0.08] pt-4 w-full">
+              <span>《자평진전·적천수》</span>
+              <span className="text-white/20">·</span>
+              <span>《마의상법·빙감》</span>
+              <span className="text-white/20">·</span>
+              <span>MBTI 인지기능</span>
             </div>
           </div>
         </section>
 
-        {/* SECTION 0 — 친근한 30초 무료 체험: 사주 → 관상(첫인상) → MBTI → 고민 */}
+        {/* SECTION 0 — 친근한 30초 무료 체험: 사주 → 관상(사진/인상) → MBTI → 고민·목표 */}
         <section id="gyeol-try" className="px-5 py-9 border-t border-white/[0.06]">
+          {/* BetterMe DNA ③: 선택한 연령대를 즉시 되받아 공감하는 동적 배너 */}
+          <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-[#C8A97E]/[0.09] border border-[#C8A97E]/30 flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-[#C8A97E] shrink-0" />
+            <p className="text-[11.5px] text-[#E8CFA6] leading-snug break-keep">
+              <strong className="text-[#F4F0E8]">{ageGroup}</strong> 고객의 실제 고민 패턴에 맞춰
+              사주 · 관상 · MBTI를 함께 읽어드립니다.
+            </p>
+          </div>
+
           <div className="flex items-end justify-between gap-2 mb-4">
             <div>
               <span className="font-data text-[10px] tracking-[0.2em] text-[#C8A97E] uppercase">
-                Start Gently · 30s Free
+                내 결 프로필 · 30s Free
               </span>
               <h2
                 className="text-[21px] leading-[1.35] text-[#F4F0E8] mt-1"
@@ -759,6 +818,39 @@ export default function GyeolMobileLandingPage() {
                   })}
                 </div>
 
+                {/* BetterMe DNA ④: Benefit Stacking (복수 욕구 쌓기) */}
+                <div className="pt-3 border-t border-white/[0.08]">
+                  <div className="text-[11px] text-[#E8CFA6] font-medium mb-2">
+                    함께 얻고 싶은 변화 (여러 개 선택 가능)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      "이직 · 커리어 타이밍",
+                      "번아웃 해소 · 휴식 리듬",
+                      "연애 · 궁합 확신",
+                      "재물 습관 교정",
+                      "나만의 이미지 · 결 부적",
+                    ].map((goal) => {
+                      const active = desiredGoals.includes(goal);
+                      return (
+                        <button
+                          key={goal}
+                          type="button"
+                          onClick={() => toggleDesiredGoal(goal)}
+                          className={`text-[11px] px-2.5 py-1.5 rounded-full border transition-all ${
+                            active
+                              ? "bg-[#C8A97E] text-[#09090B] border-[#C8A97E] font-semibold"
+                              : "bg-white/[0.03] border-white/[0.12] text-[#CFC9BE] hover:border-white/25"
+                          }`}
+                        >
+                          {active ? "✓ " : "+ "}
+                          {goal}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -771,7 +863,14 @@ export default function GyeolMobileLandingPage() {
                     type="button"
                     onClick={() => {
                       setActiveAmuletId(recommendedElement.id);
-                      setConcern(`${selectedConcern.label} (첫인상: ${selectedImpression.label})`);
+                      const goalsText =
+                        desiredGoals.length > 0
+                          ? ` / 원하는 변화: ${desiredGoals.join(", ")}`
+                          : "";
+                      const photoTag = facePhotoDataUrl ? " / 사진첨부" : "";
+                      setConcern(
+                        `[${ageGroup}] ${selectedConcern.label} (첫인상: ${selectedImpression.label}${photoTag})${goalsText}`
+                      );
                       setTryStep(5);
                     }}
                     className="flex-1 py-3 rounded-2xl bg-[#C8A97E] text-[#09090B] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
