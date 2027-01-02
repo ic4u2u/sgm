@@ -313,10 +313,56 @@ export const GYEOL_IMPRESSION_OPTIONS: GyeolChipOption[] = [
   { id: "chic", label: "깔끔하고 세련된", desc: "도회적이고 감각적인 분위기", elementHint: "metal" },
 ];
 
-export const GYEOL_CONCERN_OPTIONS: GyeolChipOption[] = [
-  { id: "career", label: "이직 · 커리어", desc: "움직일 시기와 강점 찾기", elementHint: "metal" },
-  { id: "love", label: "연애 · 결혼", desc: "잘 맞는 인연과 대화법", elementHint: "fire" },
-  { id: "wealth", label: "재물 · 투자", desc: "돈이 모이는 흐름과 습관", elementHint: "earth" },
-  { id: "relation", label: "인간관계", desc: "나를 지키는 거리와 귀인", elementHint: "water" },
-  { id: "self", label: "나 자신 찾기", desc: "번아웃 해소와 본캐 회복", elementHint: "wood" },
+export interface GyeolConcernOption extends GyeolChipOption {
+  truthLine: string;
+  comfortLine: string;
+  hopeLine: string;
+}
+
+export const GYEOL_CONCERN_OPTIONS: GyeolConcernOption[] = [
+  {
+    id: "career",
+    label: "이직 · 커리어",
+    desc: "움직일 시기와 강점 찾기",
+    elementHint: "metal",
+    truthLine: "일 자체가 힘든 게 아니라, 맞지 않는 역할에서 혼자 너무 오래 버틴 것이 문제입니다.",
+    comfortLine: "지금 지친 건 능력이 부족해서가 아니에요. 당신의 그릇과 자리가 잠시 어긋났을 뿐입니다.",
+    hopeLine: "다가오는 분기엔 무리한 도약보다 내 강점이 빛나는 포지션과 이동 타이밍을 먼저 좁히면 길이 열립니다.",
+  },
+  {
+    id: "love",
+    label: "연애 · 결혼",
+    desc: "잘 맞는 인연과 대화법",
+    elementHint: "fire",
+    truthLine: "좋은 사람이 없는 게 아니라, 늘 내가 먼저 맞춰주고 상처받는 패턴을 반복하고 있어요.",
+    comfortLine: "마음이 깊어서 생기는 고민입니다. 조금 서툴렀던 건 사랑에 진심이었다는 증거예요.",
+    hopeLine: "내 부족한 오행을 채워주는 상대의 결을 알면, 억지 노력 없이도 편안한 인연을 만날 수 있습니다.",
+  },
+  {
+    id: "wealth",
+    label: "재물 · 투자",
+    desc: "돈이 모이는 흐름과 습관",
+    elementHint: "earth",
+    truthLine: "돈이 안 벌리는 게 아니라, 불안할 때 내린 성급한 결정이 수익을 깎고 있습니다.",
+    comfortLine: "열심히 살아오신 흔적은 분명합니다. 지금은 방향만 살짝 틀어주면 자산이 모이는 구간이에요.",
+    hopeLine: "지출·투자에서 딱 하나만 멈추고 나에게 맞는 축적 리듬을 잡으면 하반기 흐름이 훨씬 단단해집니다.",
+  },
+  {
+    id: "relation",
+    label: "인간관계",
+    desc: "나를 지키는 거리와 귀인",
+    elementHint: "water",
+    truthLine: "사람에게 지치는 이유는, 거절하지 못하고 선 밖의 감정까지 떠안기 때문입니다.",
+    comfortLine: "다정함이 죄는 아닙니다. 다만 이제는 그 다정함의 1순위를 나에게 돌려줄 때예요.",
+    hopeLine: "나와 주파수가 맞는 귀인의 특징을 알면, 가까이 둘 사람과 거리를 둘 사람이 한눈에 정리됩니다.",
+  },
+  {
+    id: "self",
+    label: "나 자신 찾기",
+    desc: "번아웃 해소와 본캐 회복",
+    elementHint: "wood",
+    truthLine: "남들보다 열심히 사는데 공허한 건, 내 본캐가 아니라 사회용 부캐로만 살고 있어서예요.",
+    comfortLine: "방향을 잃은 게 아니라, 진짜 나의 결을 찾을 준비가 막 끝난 시점입니다.",
+    hopeLine: "사주·관상·MBTI가 만나는 지점에서 다시 설레는 나만의 속도를 찾으실 수 있습니다.",
+  },
 ];

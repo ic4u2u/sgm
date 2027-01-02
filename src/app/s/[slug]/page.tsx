@@ -917,16 +917,52 @@ export default function GyeolMobileLandingPage() {
                       className="text-[11px] font-semibold mb-1"
                       style={{ color: recommendedElement.accent }}
                     >
-                      지금 채워주면 좋은 기운 · {recommendedElement.label}
+                      {ageGroup} · 지금 채울 기운 · {recommendedElement.label}
                     </div>
                     <p className="text-[12.5px] leading-[1.6] text-[#F4F0E8] break-keep">
                       <strong>{selectedImpression.label}</strong> 인상 뒤에{" "}
                       <strong>{mbti === "모름" ? "섬세한 본캐" : mbti}</strong>의 결이 흐르네요.{" "}
-                      <strong>{selectedConcern.label}</strong> 고민에는{" "}
                       <strong style={{ color: recommendedElement.accent }}>
                         {recommendedElement.keyword}
                       </strong>{" "}
-                      리듬을 먼저 채우는 게 유리합니다.
+                      리듬을 먼저 채우면 한결 편안해집니다.
+                    </p>
+                  </div>
+                </div>
+
+                {/* 『팩폭 · 위안 · 희망』 3단 신뢰 카드 */}
+                <div className="space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10">
+                    <div className="font-data text-[10px] font-semibold text-rose-300 mb-1">
+                      01 · 솔직한 한 줄 (현실 팩폭)
+                    </div>
+                    <p className="text-[12.5px] leading-[1.6] text-[#F4F0E8] break-keep">
+                      {selectedConcern.truthLine}
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#C8A97E]/[0.08] border border-[#C8A97E]/30">
+                    <div className="font-data text-[10px] font-semibold text-[#E8CFA6] mb-1">
+                      02 · 안도의 한 줄 (위안)
+                    </div>
+                    <p className="text-[12.5px] leading-[1.6] text-[#F4F0E8] break-keep">
+                      {selectedConcern.comfortLine}
+                    </p>
+                  </div>
+                  <div
+                    className="p-3.5 rounded-2xl border"
+                    style={{
+                      backgroundColor: `${recommendedElement.auraBg}`,
+                      borderColor: recommendedElement.ring,
+                    }}
+                  >
+                    <div
+                      className="font-data text-[10px] font-semibold mb-1"
+                      style={{ color: recommendedElement.accent }}
+                    >
+                      03 · 희망의 방향 (실천 조언)
+                    </div>
+                    <p className="text-[12.5px] leading-[1.6] text-[#F4F0E8] break-keep">
+                      {selectedConcern.hopeLine}
                     </p>
                   </div>
                 </div>
